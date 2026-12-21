@@ -1,0 +1,95 @@
+.heroBg {
+  background-image: url("/images/soham/hero-landscape.jpg");
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.ctaBg {
+  background-image: url("/images/soham/hero-landscape.jpg");
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.bottleImg {
+  mix-blend-mode: multiply;
+  animation: sohamFloat 6s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    #000 66%,
+    transparent 82%
+  );
+  mask-image: radial-gradient(circle at 50% 50%, #000 66%, transparent 82%);
+}
+
+.swirl {
+  transform: rotate(-24deg) scaleY(0.55);
+  animation: sohamSpin 18s linear infinite;
+}
+
+.awardSpin {
+  animation: sohamSpinSlow 14s linear infinite;
+}
+
+.marqueeTrack {
+  display: flex;
+  align-items: center;
+  gap: 2.75rem;
+  width: max-content;
+  animation: sohamMarquee 32s linear infinite;
+}
+
+.floatChip {
+  animation: sohamFloatChip 5s ease-in-out infinite;
+}
+
+.floatChipDelayed {
+  animation: sohamFloatChip 5s ease-in-out infinite;
+  animation-delay: -2.5s;
+}
+
+@keyframes sohamFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+}
+
+@keyframes sohamSpin {
+  to {
+    transform: rotate(336deg) scaleY(0.55);
+  }
+}
+
+@keyframes sohamSpinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sohamMarquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sohamFloatChip {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottleImg,
+  .swirl,
+  .awardSpin,
+  .marqueeTrack,
+  .floatChip,
+  .floatChipDelayed {
+    animation: none !important;
+  }
+}

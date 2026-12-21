@@ -1,0 +1,57 @@
+.pageEnter {
+  animation: pageEnterKey 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cartBump {
+  animation: cartBumpKey 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.revealBase {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.revealVisible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes pageEnterKey {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cartBumpKey {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageEnter,
+  .cartBump {
+    animation: none !important;
+  }
+
+  .revealBase,
+  .revealVisible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
