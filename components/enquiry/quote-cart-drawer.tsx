@@ -2,10 +2,24 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, ClipboardList, Minus, Plus, Trash2 } from "lucide-react"
+import {
+  ArrowRight,
+  ClipboardList,
+  FileDown,
+  Minus,
+  Plus,
+  Trash2,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Sheet,
   SheetContent,
@@ -148,20 +162,29 @@ export function QuoteCartDrawer() {
                       </button>
                     </div>
 
-                    <select
+                    <Select
                       value={item.unit}
-                      aria-label={`Unit for ${item.sku}`}
-                      onChange={(e) =>
-                        updateItem(item.sku, { unit: e.target.value })
-                      }
-                      className="h-8 rounded-md border border-input bg-background px-2.5 text-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                      onValueChange={(value) => {
+                        if (value) {
+                          updateItem(item.sku, { unit: value })
+                        }
+                      }}
                     >
-                      {UNITS.map((u) => (
-                        <option key={u} value={u}>
-                          {u}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        size="sm"
+                        aria-label={`Unit for ${item.sku}`}
+                        className="w-28 text-xs"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {UNITS.map((u) => (
+                          <SelectItem key={u} value={u}>
+                            {u}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </li>
               ))}
@@ -178,6 +201,14 @@ export function QuoteCartDrawer() {
             >
               <span>Proceed to Bulk Enquiry</span>
               <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/catalogues/builder"
+              onClick={() => setIsOpen(false)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-card px-5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              <FileDown className="size-3.5" aria-hidden="true" />
+              <span>Generate Custom Catalogue PDF</span>
             </Link>
             <Button
               type="button"

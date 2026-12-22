@@ -4,7 +4,14 @@ import { fetchQuery } from "convex/nextjs"
 import { api } from "@/convex/_generated/api"
 import { PublicShell } from "@/components/layout/public-shell"
 import { ProductDetailsView } from "@/components/products/product-details-view"
+import { JsonLd } from "@/components/seo/json-ld"
 import { INITIAL_PRODUCTS } from "@/lib/data/mock-data"
+import {
+  breadcrumbJsonLd,
+  pageOpenGraph,
+  productJsonLd,
+} from "@/lib/seo"
+import { absoluteAssetUrl } from "@/lib/site"
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -30,15 +37,34 @@ export async function generateMetadata({
   if (!product) {
     return {
       title: "Product Not Found",
+      robots: { index: false, follow: true },
     }
   }
+
+  const title = `${product.name} (${product.sku})`
+  const description =
+    product.shortDescription ||
+    product.fullDescription.slice(0, 160) ||
+    `${product.name} — ${product.complianceBadge} medical equipment from Lumera Medical.`
+  const image = product.images[0]
+    ? absoluteAssetUrl(product.images[0])
+    : undefined
+
   return {
-    title: `${product.name} (${product.sku})`,
-    description: product.fullDescription,
-    openGraph: {
+    title,
+    description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: pageOpenGraph({
       title: `${product.name} — ${product.complianceBadge}`,
-      description: product.shortDescription,
-      type: "website",
+      description,
+      path: `/products/${product.slug}`,
+      image,
+    }),
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: image ? [image] : undefined,
     },
   }
 }
@@ -52,6 +78,34 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
   return (
     <PublicShell>
+      <JsonLd
+        data={productJsonLd({
+          name: product.name,
+          sku: product.sku,
+          slug: product.slug,
+          shortDescription: product.shortDescription,
+          fullDescription: product.fullDescription,
+          images: product.images,
+          categoryName: product.categoryName,
+          complianceBadge: product.complianceBadge,
+          price: product.price,
+          currency: product.currency,
+          isDirectBuyable: product.isDirectBuyable,
+          stockQuantity: product.stockQuantity,
+          moq: product.moq,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Equipment", path: "/products" },
+          {
+            name: product.categoryName,
+            path: `/products?category=${encodeURIComponent(product.categorySlug)}`,
+          },
+          { name: product.name },
+        ])}
+      />
       <ProductDetailsView slug={slug} />
     </PublicShell>
   )

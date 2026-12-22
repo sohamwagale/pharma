@@ -2,10 +2,13 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
+import { useQuery } from "convex/react"
+import Link from "next/link"
 import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  FileDown,
   Mail,
   Plus,
   Printer,
@@ -14,6 +17,7 @@ import {
   Upload,
 } from "lucide-react"
 import { toast } from "sonner"
+import { api } from "@/convex/_generated/api"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,27 +52,97 @@ interface RfqLineItem {
 
 export function RequestQuoteView() {
   const searchParams = useSearchParams()
-  const { products, siteContent, submitEnquiry } = useAdminStore()
+  const {
+    products,
+    siteContent,
+    submitEnquiry,
+    isAuthenticated,
+    isConvexConnected,
+  } = useAdminStore()
   const { items: cartItems, clearCart } = useQuoteCart()
   const preselectedSku = searchParams.get("product") || ""
+
+  const myProfile = useQuery(
+    api.auth.getMyProfile,
+    isConvexConnected && isAuthenticated ? {} : "skip"
+  )
+  const savedAddresses = useQuery(
+    api.addresses.listMine,
+    isConvexConnected && isAuthenticated ? {} : "skip"
+  )
+  const defaultAddress = React.useMemo(
+    () =>
+      savedAddresses?.find((a) => a.isDefault) ?? savedAddresses?.[0] ?? null,
+    [savedAddresses]
+  )
+
+  const profileOrg =
+    myProfile && "organization" in myProfile ? myProfile.organization ?? "" : ""
+  const profileInstType =
+    myProfile && "institutionType" in myProfile && myProfile.institutionType
+      ? myProfile.institutionType
+      : INSTITUTION_TYPES[0]
+  const profileName = myProfile?.name ?? ""
+  const profileRole =
+    myProfile && "jobTitle" in myProfile && myProfile.jobTitle
+      ? myProfile.jobTitle
+      : myProfile && "department" in myProfile && myProfile.department
+        ? myProfile.department
+        : "Procurement Lead"
+  const profileEmail = myProfile?.email ?? ""
+  const profilePhone =
+    myProfile && "phone" in myProfile ? myProfile.phone ?? "" : ""
+  const profileTaxId =
+    myProfile && "taxId" in myProfile ? myProfile.taxId ?? "" : ""
+  const profileCcEmail =
+    myProfile && "ccEmail" in myProfile ? myProfile.ccEmail ?? "" : ""
+  const profilePoPrefix =
+    myProfile && "defaultPoPrefix" in myProfile
+      ? myProfile.defaultPoPrefix ?? ""
+      : ""
+  const profileDefaultUnit =
+    myProfile && "defaultUnit" in myProfile && myProfile.defaultUnit
+      ? myProfile.defaultUnit
+      : "Boxes"
+  const profileDeliveryRegion = defaultAddress
+    ? [defaultAddress.label, defaultAddress.address, defaultAddress.region]
+        .filter(Boolean)
+        .join(" · ")
+    : ""
 
   const activeProducts = React.useMemo(
     () => products.filter((p) => p.status === "Active"),
     [products]
   )
 
-  const [companyName, setCompanyName] = React.useState("")
-  const [institutionType, setInstitutionType] = React.useState(
-    INSTITUTION_TYPES[0]
+  const [companyNameDraft, setCompanyName] = React.useState<string | null>(null)
+  const [institutionTypeDraft, setInstitutionType] = React.useState<
+    string | null
+  >(null)
+  const [contactPersonDraft, setContactPerson] = React.useState<string | null>(
+    null
   )
-  const [contactPerson, setContactPerson] = React.useState("")
-  const [contactRole, setContactRole] = React.useState("Procurement Lead")
-  const [email, setEmail] = React.useState("")
-  const [phone, setPhone] = React.useState("")
-  const [deliveryRegion, setDeliveryRegion] = React.useState("")
+  const [contactRoleDraft, setContactRole] = React.useState<string | null>(null)
+  const [emailDraft, setEmail] = React.useState<string | null>(null)
+  const [phoneDraft, setPhone] = React.useState<string | null>(null)
+  const [deliveryRegionDraft, setDeliveryRegion] = React.useState<
+    string | null
+  >(null)
   const [targetDelivery, setTargetDelivery] = React.useState("")
-  const [poReference, setPoReference] = React.useState("")
+  const [poReferenceDraft, setPoReference] = React.useState<string | null>(null)
   const [notes, setNotes] = React.useState("")
+
+  const companyName = companyNameDraft ?? profileOrg
+  const institutionType = institutionTypeDraft ?? profileInstType
+  const contactPerson = contactPersonDraft ?? profileName
+  const contactRole = contactRoleDraft ?? profileRole
+  const email = emailDraft ?? profileEmail
+  const phone = phoneDraft ?? profilePhone
+  const deliveryRegion = deliveryRegionDraft ?? profileDeliveryRegion
+  const poReference = poReferenceDraft ?? profilePoPrefix
+  const hasProfileAutoFill = Boolean(
+    profileOrg || profileName || profileEmail || profilePhone || defaultAddress
+  )
   const [hasError, setHasError] = React.useState(false)
   const [submittedSummary, setSubmittedSummary] = React.useState<{
     referenceCode: string
@@ -103,10 +177,17 @@ export function RequestQuoteView() {
         sku: preselectedSku || matched.sku,
         productName: matched.name,
         quantity: "100",
-        unit: "Boxes",
+        unit: profileDefaultUnit,
       },
     ]
-  }, [extraLines, initialized, cartItems, activeProducts, preselectedSku])
+  }, [
+    extraLines,
+    initialized,
+    cartItems,
+    activeProducts,
+    preselectedSku,
+    profileDefaultUnit,
+  ])
 
   function ensureMutable(): RfqLineItem[] {
     if (!initialized) {
@@ -218,7 +299,7 @@ export function RequestQuoteView() {
     setExtraLines(base.filter((item) => item.id !== id))
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (
       !companyName.trim() ||
@@ -250,36 +331,54 @@ export function RequestQuoteView() {
     }))
 
     const noteParts = [notes.trim()]
-    if (poReference.trim())
+    if (poReference.trim()) {
       noteParts.unshift(`PO/Cost Center: ${poReference.trim()}`)
+    }
+    if (profileTaxId.trim()) {
+      noteParts.push(`Tax/License ID: ${profileTaxId.trim()}`)
+    }
+    if (profileCcEmail.trim()) {
+      noteParts.push(`CC: ${profileCcEmail.trim()}`)
+    }
+    if (defaultAddress?.dockNotes) {
+      noteParts.push(`Dock Note: ${defaultAddress.dockNotes}`)
+    }
 
-    const created = submitEnquiry({
-      institutionName: companyName.trim(),
-      institutionType,
-      contactPerson: contactPerson.trim(),
-      contactRole: contactRole.trim() || "Procurement Lead",
-      email: email.trim(),
-      phone: phone.trim(),
-      deliveryRegion: deliveryRegion.trim() || "Institutional Receiving Dock",
-      targetDelivery: targetDelivery.trim() || "Standard Schedule",
-      primaryCategory: primaryProd?.categoryName ?? "Medical Equipment",
-      estimatedVolume:
-        formattedItems.length === 1
-          ? formattedItems[0].quantity
-          : `${formattedItems.length} SKUs`,
-      notes: noteParts.filter(Boolean).join(" · ") || "Bulk quotation request.",
-      lineItems: formattedItems,
-    })
+    try {
+      const created = await submitEnquiry({
+        institutionName: companyName.trim(),
+        institutionType,
+        contactPerson: contactPerson.trim(),
+        contactRole: contactRole.trim() || "Procurement Lead",
+        email: email.trim(),
+        phone: phone.trim(),
+        deliveryRegion: deliveryRegion.trim() || "Institutional Receiving Dock",
+        targetDelivery: targetDelivery.trim() || "Standard Schedule",
+        primaryCategory: primaryProd?.categoryName ?? "Medical Equipment",
+        estimatedVolume:
+          formattedItems.length === 1
+            ? formattedItems[0].quantity
+            : `${formattedItems.length} SKUs`,
+        notes:
+          noteParts.filter(Boolean).join(" · ") || "Bulk quotation request.",
+        lineItems: formattedItems,
+      })
 
-    setSubmittedSummary({
-      referenceCode: created.referenceCode,
-      institutionName: companyName.trim(),
-      lineItems: formattedItems,
-    })
-    clearCart()
-    toast.success(`Enquiry ${created.referenceCode} Submitted`, {
-      description: "Formal quotation SLA is 48 business hours.",
-    })
+      setSubmittedSummary({
+        referenceCode: created.referenceCode,
+        institutionName: companyName.trim(),
+        lineItems: formattedItems,
+      })
+      clearCart()
+      toast.success(`Enquiry ${created.referenceCode} Submitted`, {
+        description: "Formal quotation SLA is 48 business hours.",
+      })
+    } catch (err) {
+      toast.error("Failed to submit enquiry", {
+        description:
+          err instanceof Error ? err.message : "Please check fields and retry.",
+      })
+    }
   }
 
   return (
@@ -304,6 +403,21 @@ export function RequestQuoteView() {
               schedule. Our desk replies with formal pricing within 48 business
               hours.
             </p>
+            {hasProfileAutoFill && (
+              <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-md border border-border bg-accent/60 px-3 py-1.5 text-xs text-accent-foreground">
+                <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Organization details auto-filled from your profile
+                  {profileOrg ? ` (${profileOrg})` : ""}.
+                </span>
+                <Link
+                  href="/settings"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  Edit in Settings
+                </Link>
+              </div>
+            )}
           </div>
 
           {submittedSummary && (
@@ -327,16 +441,25 @@ export function RequestQuoteView() {
                     </p>
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => window.print()}
-                  className="shrink-0 gap-1.5 rounded-md print:hidden"
-                >
-                  <Printer className="size-3.5" aria-hidden="true" />
-                  <span>Print Summary</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0 print:hidden">
+                  <Link
+                    href="/catalogues/builder"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                  >
+                    <FileDown className="size-3.5" aria-hidden="true" />
+                    <span>Custom Catalogue PDF</span>
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.print()}
+                    className="shrink-0 gap-1.5 rounded-md print:hidden"
+                  >
+                    <Printer className="size-3.5" aria-hidden="true" />
+                    <span>Print Summary</span>
+                  </Button>
+                </div>
               </div>
               <div className="space-y-1 border-t border-border/60 pt-2 text-xs">
                 {submittedSummary.lineItems.map((li) => (
@@ -632,7 +755,14 @@ export function RequestQuoteView() {
               />
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-2">
+              <Link
+                href="/catalogues/builder"
+                className="inline-flex h-auto w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+              >
+                <FileDown className="size-4" aria-hidden="true" />
+                <span>Generate Custom Catalogue PDF</span>
+              </Link>
               <Button
                 type="submit"
                 className="h-auto w-full rounded-md px-8 py-3 font-semibold sm:w-auto"

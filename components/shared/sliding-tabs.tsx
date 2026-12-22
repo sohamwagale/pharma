@@ -71,7 +71,7 @@ export function SlidingTabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md border border-border/60 bg-muted/60 p-1",
+        "relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border/60 bg-muted/60 p-1",
         className
       )}
     >
@@ -85,7 +85,7 @@ export function SlidingTabs<T extends string>({
           opacity: indicator.ready ? 1 : 0,
           transitionTimingFunction: "cubic-bezier(0.34, 1.48, 0.64, 1)",
         }}
-        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-md bg-primary shadow-sm transition-[transform,width,opacity] duration-300"
+        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-primary shadow-sm transition-[transform,width,opacity] duration-300"
       />
       {options.map((opt) => {
         const active = opt.value === value
@@ -100,7 +100,7 @@ export function SlidingTabs<T extends string>({
             }}
             onClick={() => handleSelect(opt.value)}
             className={cn(
-              "relative z-10 cursor-pointer rounded-md px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.95] sm:text-sm",
+              "relative z-10 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.95] sm:text-sm",
               active
                 ? "font-semibold text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"

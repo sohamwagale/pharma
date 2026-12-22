@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
 import { useMutation, useQuery } from "convex/react"
 import { toast } from "sonner"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import { PRODUCT_IMAGES } from "@/convex/seedData"
 import { useSession } from "@/lib/auth-client"
 import {
   INITIAL_CATALOGUES,
@@ -86,7 +88,7 @@ interface AdminStoreContextValue {
       | "relativeTime"
       | "internalNote"
     >
-  ) => Enquiry
+  ) => Promise<Enquiry>
   updateEnquiryStatus: (
     id: string,
     status: EnquiryStatus,
@@ -119,6 +121,17 @@ function formatRelativeTime(timestamp: number): string {
 
 function isConvexId(id: string): boolean {
   return !id.includes("-") && id.length >= 20
+}
+
+// Older seeded products still carry placeholder /images/... paths in the DB.
+// Swap in the curated links without overriding images an admin has uploaded.
+function withCuratedImages(product: Product): Product {
+  const curated = PRODUCT_IMAGES[product.slug]
+  if (!curated || product.images.length === 0) return product
+  const hasOnlyPlaceholders = product.images.every((src) =>
+    src.startsWith("/images/")
+  )
+  return hasOnlyPlaceholders ? { ...product, images: curated } : product
 }
 
 function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
@@ -157,21 +170,26 @@ function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, convexProfile])
 
+  const pathname = usePathname()
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false
   const convexCategories = useQuery(api.categories.list)
-  const convexProducts = useQuery(api.products.list, {})
+  const convexProducts = useQuery(
+    isAdminRoute && isAdmin ? api.products.list : api.products.listActive,
+    {}
+  )
   const convexCatalogues = useQuery(api.catalogues.list)
   const convexSiteContent = useQuery(api.siteContent.get)
   const convexEnquiries = useQuery(
     api.enquiries.list,
-    isAuthenticated && isAdmin ? {} : "skip"
+    isAuthenticated && isAdmin && isAdminRoute ? {} : "skip"
   )
   const convexTransactions = useQuery(
     api.inventory.listTransactions,
-    isAuthenticated && isAdmin ? { limit: 100 } : "skip"
+    isAuthenticated && isAdmin && isAdminRoute ? { limit: 100 } : "skip"
   )
   const convexMessages = useQuery(
     api.contactMessages.list,
-    isAuthenticated && isAdmin ? {} : "skip"
+    isAuthenticated && isAdmin && isAdminRoute ? {} : "skip"
   )
 
   const seedAllMutation = useMutation(api.seed.seedAll)
@@ -212,14 +230,17 @@ function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
     convexProducts.length === 0
 
   const products = React.useMemo<Product[]>(() => {
-    if (!convexProducts || convexProducts.length === 0) {
-      return INITIAL_PRODUCTS
+    if (convexProducts === undefined) {
+      return []
+    }
+    if (convexProducts.length === 0) {
+      return isAdminRoute ? [] : INITIAL_PRODUCTS
     }
     return convexProducts.map(({ _id, _creationTime, ...fields }) => {
       void _creationTime
-      return { id: _id, ...fields }
+      return withCuratedImages({ id: _id, ...fields })
     })
-  }, [convexProducts])
+  }, [convexProducts, isAdminRoute])
 
   const categories = React.useMemo<Category[]>(() => {
     const base =
@@ -536,7 +557,7 @@ function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
   )
 
   const submitEnquiry = React.useCallback(
-    (
+    async (
       payload: Omit<
         Enquiry,
         | "id"
@@ -546,12 +567,12 @@ function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
         | "relativeTime"
         | "internalNote"
       >
-    ) => {
-      const nextNum = 843 + enquiries.length
+    ): Promise<Enquiry> => {
+      const res = await submitEnquiryMutation(payload)
       const created: Enquiry = {
         ...payload,
-        id: `enq-${Date.now()}`,
-        referenceCode: `ENQ-${new Date().getFullYear()}-${String(nextNum).padStart(4, "0")}`,
+        id: res.id,
+        referenceCode: res.referenceCode,
         status: "New",
         submittedAt: new Date().toLocaleDateString("en-US", {
           month: "short",
@@ -562,24 +583,9 @@ function ConvexAdminStoreProvider({ children }: { children: React.ReactNode }) {
         internalNote: "",
       }
       setOptimisticEnquiries((prev) => [created, ...prev])
-      void submitEnquiryMutation(payload)
-        .then((res) => {
-          setOptimisticEnquiries((prev) =>
-            prev.map((item) =>
-              item.id === created.id
-                ? { ...item, id: res.id, referenceCode: res.referenceCode }
-                : item
-            )
-          )
-        })
-        .catch((err: Error) => {
-          toast.error("Failed to submit enquiry", {
-            description: err.message,
-          })
-        })
       return created
     },
-    [enquiries.length, submitEnquiryMutation]
+    [submitEnquiryMutation]
   )
 
   const updateEnquiryStatus = React.useCallback(
@@ -922,7 +928,7 @@ function LocalAdminStoreProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const submitEnquiry = React.useCallback(
-    (
+    async (
       payload: Omit<
         Enquiry,
         | "id"
@@ -932,7 +938,7 @@ function LocalAdminStoreProvider({ children }: { children: React.ReactNode }) {
         | "relativeTime"
         | "internalNote"
       >
-    ) => {
+    ): Promise<Enquiry> => {
       const nextNum = 843 + enquiries.length
       const created: Enquiry = {
         ...payload,

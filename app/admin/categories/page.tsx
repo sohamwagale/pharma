@@ -193,7 +193,6 @@ export default function AdminCategoriesPage() {
                     alt={cat.name}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    unoptimized
                     className="object-cover dark:brightness-95"
                   />
                   <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-sm border border-border/60 bg-card/85 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-foreground uppercase backdrop-blur-sm">

@@ -188,7 +188,12 @@ function AdminProductsContent() {
               onValueChange={(v) => v && setCategoryFilter(v)}
             >
               <SelectTrigger className="w-48 rounded-md">
-                <SelectValue placeholder="All Categories" />
+                <SelectValue>
+                  {categoryFilter === "all"
+                    ? "All Categories"
+                    : (categories.find((c) => c.slug === categoryFilter)
+                        ?.name ?? "All Categories")}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
@@ -205,7 +210,9 @@ function AdminProductsContent() {
               onValueChange={(v) => v && setStatusFilter(v)}
             >
               <SelectTrigger className="w-36 rounded-md">
-                <SelectValue placeholder="All Statuses" />
+                <SelectValue>
+                  {statusFilter === "all" ? "All Statuses" : statusFilter}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>

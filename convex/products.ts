@@ -1,9 +1,10 @@
 import { v } from "convex/values"
 import type { Doc } from "./_generated/dataModel"
 import { mutation, query, type MutationCtx } from "./_generated/server"
+import { productsByCategory } from "./aggregates"
 import { isAdminCaller, requireAdmin } from "./auth"
 import { categorySlugValidator, productStatusValidator } from "./schema"
-import { cleanString } from "./validators"
+import { assertNonNegativeNumber, cleanString } from "./validators"
 
 type CategorySlug = Doc<"products">["categorySlug"]
 
@@ -155,6 +156,9 @@ const productFields = {
   expiryDate: v.optional(v.string()),
   warehouseLocation: v.optional(v.string()),
   lastRestockedAt: v.optional(v.string()),
+  price: v.optional(v.number()),
+  currency: v.optional(v.string()),
+  isDirectBuyable: v.optional(v.boolean()),
 }
 
 export const create = mutation({
@@ -164,6 +168,9 @@ export const create = mutation({
     const slug = cleanString(args.slug, "Slug", { max: 160 }).toLowerCase()
     const sku = cleanString(args.sku, "SKU", { max: 64 }).toUpperCase()
     const name = cleanString(args.name, "Product name", { max: 200 })
+    if (args.price !== undefined) {
+      assertNonNegativeNumber(args.price, "Price")
+    }
 
     const existingSlug = await ctx.db
       .query("products")
@@ -187,6 +194,10 @@ export const create = mutation({
       sku,
       name,
     })
+    const createdProduct = await ctx.db.get(productId)
+    if (createdProduct) {
+      await productsByCategory.insertIfDoesNotExist(ctx, createdProduct)
+    }
 
     if (args.stockQuantity && args.stockQuantity > 0) {
       await ctx.db.insert("inventoryTransactions", {
@@ -239,6 +250,9 @@ export const update = mutation({
     expiryDate: v.optional(v.string()),
     warehouseLocation: v.optional(v.string()),
     lastRestockedAt: v.optional(v.string()),
+    price: v.optional(v.number()),
+    currency: v.optional(v.string()),
+    isDirectBuyable: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx)
@@ -287,8 +301,15 @@ export const update = mutation({
     if (patch.name !== undefined) {
       patch.name = cleanString(patch.name, "Product name", { max: 200 })
     }
+    if (patch.price !== undefined) {
+      assertNonNegativeNumber(patch.price, "Price")
+    }
 
     await ctx.db.patch(id, patch)
+    const updatedProduct = await ctx.db.get(id)
+    if (updatedProduct) {
+      await productsByCategory.replaceOrInsert(ctx, existing, updatedProduct)
+    }
 
     if (patch.categorySlug && patch.categorySlug !== existing.categorySlug) {
       await syncCategorySkuCount(ctx, existing.categorySlug)
@@ -305,6 +326,7 @@ export const remove = mutation({
     if (!existing) {
       throw new Error("Product not found.")
     }
+    await productsByCategory.deleteIfExists(ctx, existing)
     await ctx.db.delete(args.id)
     await syncCategorySkuCount(ctx, existing.categorySlug)
   },

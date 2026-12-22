@@ -193,15 +193,31 @@ export function SohamLanding() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="fixed top-3 left-3 z-50 -translate-y-[220%] rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       <PublicHeader />
 
       {/* ================= HERO ================= */}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="outline-none"
+      >
       <section className="mx-auto max-w-[1240px] px-5 pt-8 pb-8 sm:px-6 sm:pt-10">
         <div className="relative isolate overflow-hidden rounded-lg border border-border bg-muted p-6 sm:p-10 lg:p-12">
-          {/* Preserved Landscape Background Image */}
-          <div
+          {/* Optimized LCP Hero Background Image */}
+          <Image
+            src="/images/soham/hero-landscape.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1240px) 100vw, 1240px"
             aria-hidden="true"
-            className={cn("absolute inset-0 -z-20", styles.heroBg)}
+            className="pointer-events-none -z-20 object-cover object-bottom"
           />
           <div
             aria-hidden="true"
@@ -272,7 +288,7 @@ export function SohamLanding() {
                   {publishedCategories.map((cat) => (
                     <Link
                       key={cat.id}
-                      href={`/categories/${cat.slug}`}
+                      href={`/products?category=${encodeURIComponent(cat.slug)}`}
                       className="group -mx-2 flex items-center justify-between rounded-md px-2 py-3 transition-colors hover:bg-accent hover:text-accent-foreground"
                     >
                       <span className="text-sm font-medium text-foreground group-hover:text-accent-foreground">
@@ -718,6 +734,8 @@ export function SohamLanding() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <PublicFooter />
       <BackToTop />

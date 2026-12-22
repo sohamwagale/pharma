@@ -5,10 +5,22 @@ import { Eye, Flag, ShieldCheck } from "lucide-react"
 import { PublicShell } from "@/components/layout/public-shell"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 
+import { pageOpenGraph } from "@/lib/seo"
+
+const TITLE = "About Us — Institutional Medical Supply Partner"
+const DESCRIPTION =
+  "Lumera supplies hospitals, central sterile services departments (CSSD), and pharmaceutical facilities with ISO 13485 certified medical consumables and surgical instrumentation."
+
 export const metadata: Metadata = {
-  title: "About Us — Institutional Medical Supply Partner",
-  description:
-    "Lumera supplies hospitals, central sterile services departments (CSSD), and pharmaceutical facilities with ISO 13485 certified medical consumables and surgical instrumentation.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/about" },
+  openGraph: pageOpenGraph({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/about",
+    image: "/images/soham/about-portrait.jpg",
+  }),
 }
 
 const SECTORS = [
@@ -55,8 +67,8 @@ export default function AboutPage() {
             </p>
           </div>
           <Link
-            href="/request-quote"
-            className="w-fit rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            href="/contact"
+            className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] sm:w-fit"
           >
             Partner With Our Team
           </Link>
@@ -67,6 +79,7 @@ export default function AboutPage() {
             src="/images/about_us_desktop/image_1.png"
             alt="Lumera Medical quality assurance specialists inspecting sterile surgical trays"
             fill
+            sizes="(max-width: 1024px) 100vw, 58vw"
             className="object-cover"
           />
         </div>

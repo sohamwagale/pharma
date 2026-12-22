@@ -14,6 +14,7 @@
 
 .bottleImg {
   mix-blend-mode: multiply;
+  will-change: transform;
   animation: sohamFloat 6s ease-in-out infinite;
   -webkit-mask-image: radial-gradient(
     circle at 50% 50%,
@@ -24,11 +25,13 @@
 }
 
 .swirl {
+  will-change: transform;
   transform: rotate(-24deg) scaleY(0.55);
   animation: sohamSpin 18s linear infinite;
 }
 
 .awardSpin {
+  will-change: transform;
   animation: sohamSpinSlow 14s linear infinite;
 }
 
@@ -37,14 +40,17 @@
   align-items: center;
   gap: 2.75rem;
   width: max-content;
+  will-change: transform;
   animation: sohamMarquee 32s linear infinite;
 }
 
 .floatChip {
+  will-change: transform;
   animation: sohamFloatChip 5s ease-in-out infinite;
 }
 
 .floatChipDelayed {
+  will-change: transform;
   animation: sohamFloatChip 5s ease-in-out infinite;
   animation-delay: -2.5s;
 }

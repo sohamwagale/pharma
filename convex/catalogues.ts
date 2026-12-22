@@ -1,19 +1,31 @@
+import { ShardedCounter } from "@convex-dev/sharded-counter"
 import { v } from "convex/values"
+import { components } from "./_generated/api"
 import { mutation, query } from "./_generated/server"
 import { requireAdmin } from "./auth"
+import { rateLimiter } from "./rateLimiter"
 import { catalogueStatusValidator, categorySlugValidator } from "./schema"
+
+export const catalogueDownloads = new ShardedCounter<string>(
+  components.shardedCounter,
+  { defaultShards: 8 }
+)
 
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const items = await ctx.db.query("catalogues").order("desc").collect()
     return Promise.all(
-      items.map(async (item) => ({
-        ...item,
-        fileUrl: item.storageId
-          ? ((await ctx.storage.getUrl(item.storageId)) ?? item.fileUrl)
-          : item.fileUrl,
-      }))
+      items.map(async (item) => {
+        const sharded = await catalogueDownloads.count(ctx, String(item._id))
+        return {
+          ...item,
+          downloads: item.downloads + Math.round(sharded),
+          fileUrl: item.storageId
+            ? ((await ctx.storage.getUrl(item.storageId)) ?? item.fileUrl)
+            : item.fileUrl,
+        }
+      })
     )
   },
 })
@@ -26,12 +38,16 @@ export const listPublished = query({
       .withIndex("by_status", (q) => q.eq("status", "Published"))
       .collect()
     return Promise.all(
-      items.map(async (item) => ({
-        ...item,
-        fileUrl: item.storageId
-          ? ((await ctx.storage.getUrl(item.storageId)) ?? item.fileUrl)
-          : item.fileUrl,
-      }))
+      items.map(async (item) => {
+        const sharded = await catalogueDownloads.count(ctx, String(item._id))
+        return {
+          ...item,
+          downloads: item.downloads + Math.round(sharded),
+          fileUrl: item.storageId
+            ? ((await ctx.storage.getUrl(item.storageId)) ?? item.fileUrl)
+            : item.fileUrl,
+        }
+      })
     )
   },
 })
@@ -117,6 +133,7 @@ export const remove = mutation({
     if (existing.storageId) {
       await ctx.storage.delete(existing.storageId).catch(() => {})
     }
+    await catalogueDownloads.reset(ctx, String(args.id))
     await ctx.db.delete(args.id)
   },
 })
@@ -124,10 +141,14 @@ export const remove = mutation({
 export const incrementDownload = mutation({
   args: { id: v.id("catalogues") },
   handler: async (ctx, args) => {
+    await rateLimiter.limit(ctx, "incrementDownload", {
+      key: String(args.id),
+      throws: true,
+    })
     const catalogue = await ctx.db.get(args.id)
     if (!catalogue) {
       throw new Error("Catalogue not found")
     }
-    await ctx.db.patch(args.id, { downloads: catalogue.downloads + 1 })
+    await catalogueDownloads.inc(ctx, String(args.id))
   },
 })

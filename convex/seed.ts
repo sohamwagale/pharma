@@ -159,6 +159,19 @@ export const seedAll = mutation({
       seededProducts++
     }
 
+    // Keep gallery links in sync for products that were already seeded
+    let updatedProductImages = 0
+    for (const prod of SEED_PRODUCTS) {
+      const existing = existingProducts.find((p) => p.sku === prod.sku)
+      if (
+        existing &&
+        JSON.stringify(existing.images) !== JSON.stringify(prod.images)
+      ) {
+        await ctx.db.patch(existing._id, { images: prod.images })
+        updatedProductImages++
+      }
+    }
+
     const existingCatalogues = await ctx.db.query("catalogues").collect()
     let seededCatalogues = 0
     if (existingCatalogues.length === 0) {
@@ -535,11 +548,75 @@ export const seedAll = mutation({
     return {
       seededCategories,
       seededProducts,
+      updatedProductImages,
       seededCatalogues,
       seededEnquiries,
       seededSiteContent,
       seededMessages,
       seededTransactions,
     }
+  },
+})
+
+const DIRECT_BUY_CATEGORIES = new Set(["consumer-disposables"])
+const DIRECT_BUY_SKUS = new Set([
+  "MV-SYR-002",
+  "MV-SYR-005",
+  "MV-SYR-010",
+  "MV-SYR-103",
+  "MV-SYR-301",
+  "MV-LIN-418",
+  "MV-LIN-422",
+  "MV-CSS-120",
+  "MV-CSS-131",
+])
+
+export const seedCommercePricing = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const products = await ctx.db.query("products").collect()
+    let updated = 0
+    for (const product of products) {
+      const isDirectBuyable =
+        DIRECT_BUY_CATEGORIES.has(product.categorySlug) ||
+        DIRECT_BUY_SKUS.has(product.sku)
+
+      // Derive a realistic public list/B2C price from unitCost with ~35% margin
+      const baseCost = product.unitCost ?? 28
+      const listPrice = Math.round(baseCost * 1.35 * 100) / 100
+
+      if (
+        product.isDirectBuyable !== isDirectBuyable ||
+        product.price === undefined ||
+        product.currency === undefined
+      ) {
+        await ctx.db.patch(product._id, {
+          isDirectBuyable,
+          price: isDirectBuyable ? (product.price ?? listPrice) : product.price,
+          currency: product.currency ?? "USD",
+        })
+        updated++
+      }
+    }
+    return { totalProducts: products.length, updated }
+  },
+})
+
+export const fixMedivanceBranding = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const site = await ctx.db
+      .query("siteContent")
+      .withIndex("by_key", (q) => q.eq("key", "default"))
+      .unique()
+    if (!site) return { updated: false }
+    await ctx.db.patch(site._id, {
+      contactEmail: site.contactEmail.replace(
+        "medivance-supply.com",
+        "lumera-medical.com"
+      ),
+      aboutDescription: site.aboutDescription.replace(/Medivance/g, "Lumera"),
+    })
+    return { updated: true }
   },
 })

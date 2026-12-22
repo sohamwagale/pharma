@@ -32,7 +32,7 @@ export function PublicFooter() {
           {publishedCategories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/categories/${cat.slug}`}
+              href={`/products?category=${encodeURIComponent(cat.slug)}`}
               className="transition-colors hover:text-primary"
             >
               {cat.name}

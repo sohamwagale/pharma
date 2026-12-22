@@ -18,7 +18,7 @@ export default function GlobalError({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-8 text-center">
+      <div className="w-full max-w-md space-y-4 rounded-md border border-border bg-card p-8 text-center">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <AlertTriangle className="size-6" aria-hidden="true" />
         </span>
@@ -33,14 +33,14 @@ export default function GlobalError({
           <Button
             type="button"
             onClick={() => reset()}
-            className="gap-2 rounded-full"
+            className="gap-2 rounded-md"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             <span>Try Again</span>
           </Button>
           <Link
             href="/"
-            className="rounded-full border border-border px-5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            className="rounded-md border border-border px-5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Go Home
           </Link>

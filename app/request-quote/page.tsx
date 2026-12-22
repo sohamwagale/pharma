@@ -4,10 +4,21 @@ import { RequestQuoteView } from "@/components/enquiry/request-quote-view"
 import { PublicShell } from "@/components/layout/public-shell"
 import { Skeleton } from "@/components/ui/skeleton"
 
+import { pageOpenGraph } from "@/lib/seo"
+
+const TITLE = "Request a Bulk Quote"
+const DESCRIPTION =
+  "Submit a bulk purchase and institutional quotation enquiry for ISO-certified medical equipment and consumables."
+
 export const metadata: Metadata = {
-  title: "Request a Bulk Quote",
-  description:
-    "Submit a bulk purchase and institutional quotation enquiry for ISO-certified medical equipment and consumables.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/request-quote" },
+  openGraph: pageOpenGraph({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/request-quote",
+  }),
 }
 
 export default function RequestQuotePage() {

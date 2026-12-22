@@ -21,6 +21,8 @@ import {
   Plus,
   ReceiptText,
   Search,
+  Settings,
+  ShoppingBag,
   Stethoscope,
   Users,
   X,
@@ -73,6 +75,8 @@ export function AdminShell({
     isDbEmpty,
     seedDatabase,
     signOut,
+    updateEnquiryStatus,
+    updateContactMessageStatus,
   } = useAdminStore()
   const { data: session, isPending: isSessionPending } = useSession()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
@@ -208,6 +212,11 @@ export function AdminShell({
       icon: Boxes,
     },
     {
+      href: "/admin/orders",
+      label: "Orders",
+      icon: ShoppingBag,
+    },
+    {
       href: "/admin/products",
       label: "Products",
       icon: Package,
@@ -238,6 +247,11 @@ export function AdminShell({
       href: "/admin/content",
       label: "Site Content",
       icon: Globe,
+    },
+    {
+      href: "/admin/settings",
+      label: "Settings",
+      icon: Settings,
     },
     ...(userProfile?.role === "admin"
       ? [
@@ -591,9 +605,14 @@ export function AdminShell({
                     {newEnquiries.slice(0, 4).map((enq) => (
                       <DropdownMenuItem
                         key={enq.id}
-                        onClick={() =>
+                        onClick={() => {
+                          updateEnquiryStatus(
+                            enq.id,
+                            "In Review",
+                            enq.internalNote
+                          )
                           router.push(`/admin/enquiries/${enq.id}`)
-                        }
+                        }}
                         className="flex cursor-pointer flex-col items-start gap-0.5 py-2.5"
                       >
                         <div className="flex w-full items-center justify-between gap-2">
@@ -620,7 +639,10 @@ export function AdminShell({
                     {newMessages.slice(0, 3).map((msg) => (
                       <DropdownMenuItem
                         key={msg.id}
-                        onClick={() => router.push("/admin/messages")}
+                        onClick={() => {
+                          updateContactMessageStatus(msg.id, "Read")
+                          router.push("/admin/messages")
+                        }}
                         className="flex cursor-pointer flex-col items-start gap-0.5 py-2.5"
                       >
                         <div className="flex w-full items-center justify-between gap-2">
@@ -690,6 +712,10 @@ export function AdminShell({
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/admin/settings")}>
+                  <Settings className="size-4" aria-hidden="true" />
+                  <span>Profile &amp; Settings</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push("/")}>
                   <ExternalLink className="size-4" aria-hidden="true" />
                   <span>View Public Site</span>

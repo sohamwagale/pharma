@@ -12,10 +12,13 @@ import {
   LogOut,
   Menu,
   Search,
+  Settings,
+  ShoppingCart,
   X,
 } from "lucide-react"
 import { toast } from "sonner"
 import { QuoteCartDrawer } from "@/components/enquiry/quote-cart-drawer"
+import { NotificationBell } from "@/components/shared/notification-bell"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,13 +32,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { signOut as authSignOut, useSession } from "@/lib/auth-client"
 import { useAdminStore } from "@/lib/store/admin-store"
+import { useCart } from "@/lib/store/cart-store"
 import { useQuoteCart } from "@/lib/store/quote-cart-store"
 import { cn } from "@/lib/utils"
 import motionStyles from "@/components/shared/motion.module.css"
 
 const NAV_LINKS = [
   { href: "/products", label: "Equipment" },
-  { href: "/categories/cssd-products", label: "Categories" },
   { href: "/catalogues", label: "Catalogues" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -46,6 +49,7 @@ export function PublicHeader() {
   const router = useRouter()
   const { products, categories, isAdmin, signOut } = useAdminStore()
   const { data: session, isPending: isSessionPending } = useSession()
+  const { itemCount: cartItemCount } = useCart()
   const { totalItems, setIsOpen: setQuoteDrawerOpen } = useQuoteCart()
   const [isSigningOut, setIsSigningOut] = React.useState(false)
 
@@ -99,15 +103,12 @@ export function PublicHeader() {
   )
 
   const activeHref = React.useMemo(() => {
-    const match = NAV_LINKS.find((link) =>
-      link.href.startsWith("/categories")
-        ? pathname.startsWith("/categories")
-        : pathname.startsWith(link.href)
-    )
+    const match = NAV_LINKS.find((link) => pathname.startsWith(link.href))
     return match?.href ?? null
   }, [pathname])
 
-  const trimmedQuery = searchQuery.trim().toLowerCase()
+  const deferredSearch = React.useDeferredValue(searchQuery)
+  const trimmedQuery = deferredSearch.trim().toLowerCase()
 
   const matchingCategories = React.useMemo(() => {
     if (!trimmedQuery) return []
@@ -137,7 +138,9 @@ export function PublicHeader() {
 
   const flatResultUrls = React.useMemo(
     () => [
-      ...matchingCategories.map((c) => `/categories/${c.slug}`),
+      ...matchingCategories.map(
+        (c) => `/products?category=${encodeURIComponent(c.slug)}`
+      ),
       ...matchingProducts.map((p) => `/products/${p.slug}`),
     ],
     [matchingCategories, matchingProducts]
@@ -171,14 +174,25 @@ export function PublicHeader() {
     return () => window.removeEventListener("resize", onResize)
   }, [activeHref, measureIndicator, searchOpen, scrolled])
 
-  // Scroll-aware navbar tightening
+  // Scroll-aware navbar tightening (rAF-throttled)
   React.useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40)
+    let rafId: number | null = null
+    const update = () => {
+      rafId = null
+      const next = window.scrollY > 40
+      setScrolled((prev) => (prev === next ? prev : next))
     }
-    onScroll()
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(update)
+      }
+    }
+    update()
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
   }, [])
 
   // Global Cmd+K / Ctrl+K shortcut to open navbar search
@@ -222,6 +236,15 @@ export function PublicHeader() {
       if (squishTimerRef.current) clearTimeout(squishTimerRef.current)
     }
   }, [])
+
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [mobileMenuOpen])
 
   function triggerSquish(href: string) {
     measureIndicator(href)
@@ -315,7 +338,6 @@ export function PublicHeader() {
               alt=""
               width={24}
               height={24}
-              unoptimized
             />
             <span>LUMERA</span>
           </Link>
@@ -378,190 +400,224 @@ export function PublicHeader() {
           <div
             ref={searchContainerRef}
             className={cn(
-              "relative flex shrink-0 items-center gap-2",
+              "flex shrink-0 items-center gap-2",
               searchOpen && "flex-1 justify-end sm:flex-initial"
             )}
           >
-            <form
-              onSubmit={handleSearchSubmit}
+            <div
               className={cn(
-                "flex h-9 items-center overflow-hidden rounded-md border transition-all duration-300 ease-out",
-                searchOpen
-                  ? "w-full border-border bg-background/95 pr-1 pl-3.5 shadow-inner sm:w-64"
-                  : "w-9 justify-center border-border/80 bg-card/70 hover:bg-card"
+                "relative",
+                searchOpen && "flex-1 sm:flex-initial"
               )}
             >
-              {searchOpen && (
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded={showResultsDropdown}
-                  aria-controls="navbar-search-results"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value)
-                    setActiveResultIdx(-1)
-                  }}
-                  onKeyDown={handleSearchKeyDown}
-                  placeholder="Search SKU or product... (⌘K)"
-                  aria-label="Search medical products"
-                  className="min-w-0 flex-1 border-0 bg-transparent pr-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
-                />
-              )}
-
-              {searchOpen && (
-                <button
-                  type="button"
-                  aria-label="Close search"
-                  onClick={() => {
-                    setSearchQuery("")
-                    closeSearch()
-                  }}
-                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                title="Search (⌘K / Ctrl+K)"
-                aria-label={
-                  searchOpen ? "Submit search" : "Search medical products"
-                }
-                aria-expanded={searchOpen}
-                onClick={handleSearchIconClick}
+              <form
+                onSubmit={handleSearchSubmit}
                 className={cn(
-                  "flex shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground transition-transform active:scale-90",
+                  "flex h-9 items-center overflow-hidden rounded-md border transition-all duration-300 ease-out",
                   searchOpen
-                    ? "h-7 w-7 hover:bg-primary hover:text-primary-foreground"
-                    : "h-9 w-9"
+                    ? "w-full border-border bg-background/95 pr-1 pl-3.5 shadow-inner sm:w-64"
+                    : "w-9 justify-center border-border/80 bg-card/70 hover:bg-card"
                 )}
               >
-                <Search className="size-4" aria-hidden="true" />
-              </button>
-            </form>
+                {searchOpen && (
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={showResultsDropdown}
+                    aria-controls="navbar-search-results"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value)
+                      setActiveResultIdx(-1)
+                    }}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder="Search SKU or product... (⌘K)"
+                    aria-label="Search medical products"
+                    className="min-w-0 flex-1 border-0 bg-transparent pr-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                  />
+                )}
 
-            {/* Realtime Search Results Dropdown */}
-            {showResultsDropdown && (
-              <div
-                id="navbar-search-results"
-                role="listbox"
-                aria-label="Search results"
-                className="absolute top-12 right-0 z-50 max-h-[70vh] w-full overflow-y-auto rounded-lg border border-border bg-popover/95 p-1.5 text-popover-foreground shadow-lg backdrop-blur-xl sm:w-80 md:w-96"
-              >
-                {totalMatches === 0 ? (
-                  <div className="space-y-1 px-3 py-6 text-center">
-                    <p className="text-sm font-medium text-foreground">
-                      No matching products found
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Try searching by SKU (e.g. MV-CSS) or category name.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {matchingCategories.length > 0 && (
-                      <div>
-                        <p className="px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          Categories
-                        </p>
-                        <div className="space-y-0.5">
-                          {matchingCategories.map((cat, idx) => (
-                            <Link
-                              key={cat.id}
-                              href={`/categories/${cat.slug}`}
-                              onClick={closeSearch}
-                              className={cn(
-                                "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm transition-colors",
-                                activeResultIdx === idx
-                                  ? "bg-accent text-accent-foreground"
-                                  : "hover:bg-accent hover:text-accent-foreground"
-                              )}
-                            >
-                              <span className="truncate font-medium">
-                                {cat.name}
-                              </span>
-                              <ArrowRight
-                                className="size-3.5 shrink-0 text-muted-foreground"
-                                aria-hidden="true"
-                              />
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                {searchOpen && (
+                  <button
+                    type="button"
+                    aria-label="Close search"
+                    onClick={() => {
+                      setSearchQuery("")
+                      closeSearch()
+                    }}
+                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                )}
 
-                    {matchingProducts.length > 0 && (
-                      <div>
-                        <p className="px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          Products
-                        </p>
-                        <div className="space-y-0.5">
-                          {matchingProducts.map((product, pIdx) => {
-                            const flatIdx = matchingCategories.length + pIdx
-                            return (
+                <button
+                  type="button"
+                  title="Search (⌘K / Ctrl+K)"
+                  aria-label={
+                    searchOpen ? "Submit search" : "Search medical products"
+                  }
+                  aria-expanded={searchOpen}
+                  onClick={handleSearchIconClick}
+                  className={cn(
+                    "flex shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground transition-transform active:scale-90",
+                    searchOpen
+                      ? "h-7 w-7 hover:bg-primary hover:text-primary-foreground"
+                      : "h-9 w-9"
+                  )}
+                >
+                  <Search className="size-4" aria-hidden="true" />
+                </button>
+              </form>
+
+              {/* Realtime Search Results Dropdown */}
+              {showResultsDropdown && (
+                <div
+                  id="navbar-search-results"
+                  role="listbox"
+                  aria-label="Search results"
+                  className="absolute top-[calc(100%+0.5rem)] left-0 z-50 flex max-h-[70vh] w-full flex-col overflow-hidden rounded-lg border border-border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-xl sm:w-80 md:w-96"
+                >
+                  {totalMatches === 0 ? (
+                    <div className="space-y-1 px-3 py-6 text-center">
+                      <p className="text-sm font-medium text-foreground">
+                        No matching products found
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Try searching by SKU (e.g. MV-CSS) or category name.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {matchingCategories.length > 0 && (
+                        <div>
+                          <p className="px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            Categories
+                          </p>
+                          <div className="space-y-0.5">
+                            {matchingCategories.map((cat, idx) => (
                               <Link
-                                key={product.id}
-                                href={`/products/${product.slug}`}
+                                key={cat.id}
+                                href={`/products?category=${encodeURIComponent(cat.slug)}`}
                                 onClick={closeSearch}
                                 className={cn(
-                                  "flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors",
-                                  activeResultIdx === flatIdx
+                                  "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm transition-colors",
+                                  activeResultIdx === idx
                                     ? "bg-accent text-accent-foreground"
                                     : "hover:bg-accent hover:text-accent-foreground"
                                 )}
                               >
-                                <Image
-                                  src={
-                                    product.images[0] ||
-                                    "/images/homepage_desktop/image_4.png"
-                                  }
-                                  alt={product.name}
-                                  width={40}
-                                  height={40}
-                                  unoptimized
-                                  className="h-10 w-10 shrink-0 rounded-md border border-border bg-muted object-cover dark:brightness-95"
+                                <span className="truncate font-medium">
+                                  {cat.name}
+                                </span>
+                                <ArrowRight
+                                  className="size-3.5 shrink-0 text-muted-foreground"
+                                  aria-hidden="true"
                                 />
-                                <div className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-medium text-foreground">
-                                    {product.name}
-                                  </span>
-                                  <span className="block truncate text-xs text-muted-foreground">
-                                    <span className="font-mono text-primary">
-                                      {product.sku}
-                                    </span>{" "}
-                                    · {product.categoryName}
-                                  </span>
-                                </div>
                               </Link>
-                            )
-                          })}
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    <div className="border-t border-border/60 pt-1">
-                      <Link
-                        href={`/products?q=${encodeURIComponent(searchQuery.trim())}`}
-                        onClick={closeSearch}
-                        className="flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-accent"
-                      >
-                        <span>
-                          View all results for &ldquo;{searchQuery.trim()}
-                          &rdquo;
-                        </span>
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+                      {matchingProducts.length > 0 && (
+                        <div>
+                          <p className="px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            Products
+                          </p>
+                          <div className="space-y-0.5">
+                            {matchingProducts.map((product, pIdx) => {
+                              const flatIdx = matchingCategories.length + pIdx
+                              return (
+                                <Link
+                                  key={product.id}
+                                  href={`/products/${product.slug}`}
+                                  onClick={closeSearch}
+                                  className={cn(
+                                    "flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors",
+                                    activeResultIdx === flatIdx
+                                      ? "bg-accent text-accent-foreground"
+                                      : "hover:bg-accent hover:text-accent-foreground"
+                                  )}
+                                >
+                                  <Image
+                                    src={
+                                      product.images[0] ||
+                                      "/images/homepage_desktop/image_4.png"
+                                    }
+                                    alt={product.name}
+                                    width={40}
+                                    height={40}
+                                    className="h-10 w-10 shrink-0 rounded-md border border-border bg-muted object-cover dark:brightness-95"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <span className="block truncate text-sm font-medium text-foreground">
+                                      {product.name}
+                                    </span>
+                                    <span className="block truncate text-xs text-muted-foreground">
+                                      <span className="font-mono text-primary">
+                                        {product.sku}
+                                      </span>{" "}
+                                      · {product.categoryName}
+                                    </span>
+                                  </div>
+                                </Link>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      </div>
+
+                      <div className="shrink-0 border-t border-border/60 bg-popover/95 p-1.5">
+                        <Link
+                          href={`/products?q=${encodeURIComponent(searchQuery.trim())}`}
+                          onClick={closeSearch}
+                          className="flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+                        >
+                          <span>
+                            View all results for &ldquo;{searchQuery.trim()}
+                            &rdquo;
+                          </span>
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
             <ThemeToggle />
+
+            {user && hasConvex && (
+              <NotificationBell scope="buyer" enabled />
+            )}
+
+            {/* Direct Buy Cart Link */}
+            <Link
+              href="/checkout"
+              aria-label={`Open shopping cart (${cartItemCount} items)`}
+              title="Shopping Cart & Checkout"
+              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card/70 text-foreground transition-transform hover:bg-card active:scale-90"
+            >
+              <ShoppingCart className="size-4" aria-hidden="true" />
+              {cartItemCount > 0 && (
+                <span
+                  key={cartItemCount}
+                  className={cn(
+                    "absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-emerald-600 px-1 text-[10px] font-semibold text-white tabular-nums",
+                    motionStyles.cartBump
+                  )}
+                >
+                  {cartItemCount > 9 ? "9+" : cartItemCount}
+                </span>
+              )}
+            </Link>
 
             {/* Multi-item Quote Tray Trigger */}
             <Button
@@ -614,7 +670,15 @@ export function PublicHeader() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => router.push("/my-quotes")}>
                     <ClipboardList className="size-4" aria-hidden="true" />
-                    <span>My Quotes</span>
+                    <span>My Quotes &amp; Orders</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push("/track")}>
+                    <Search className="size-4" aria-hidden="true" />
+                    <span>Track Order</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push("/settings")}>
+                    <Settings className="size-4" aria-hidden="true" />
+                    <span>Profile &amp; Settings</span>
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem
@@ -704,25 +768,6 @@ export function PublicHeader() {
               )
             })}
             <div className="mt-2 flex flex-col gap-1.5 border-t border-border pt-3">
-              <p className="px-4 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Categories
-              </p>
-              {categories
-                .filter((c) => c.status === "Published")
-                .map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/categories/${cat.slug}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex justify-between rounded-md px-4 py-1.5 text-sm text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                  >
-                    <span>{cat.name}</span>
-                    <span className="font-mono text-xs">{cat.skuCount}</span>
-                  </Link>
-                ))}
-            </div>
-
-            <div className="mt-2 flex flex-col gap-1.5 border-t border-border pt-3">
               {user ? (
                 <>
                   <div className="px-4 py-1">
@@ -739,7 +784,23 @@ export function PublicHeader() {
                     className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/70"
                   >
                     <ClipboardList className="size-4" aria-hidden="true" />
-                    <span>My Quotes</span>
+                    <span>My Quotes &amp; Orders</span>
+                  </Link>
+                  <Link
+                    href="/track"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/70"
+                  >
+                    <Search className="size-4" aria-hidden="true" />
+                    <span>Track Order</span>
+                  </Link>
+                  <Link
+                    href="/settings"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/70"
+                  >
+                    <Settings className="size-4" aria-hidden="true" />
+                    <span>Profile &amp; Settings</span>
                   </Link>
                   {isAdmin && (
                     <Link

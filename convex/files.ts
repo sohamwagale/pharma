@@ -1,12 +1,37 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
-import { requireAdmin } from "./auth"
+import { requireAdmin, requireAuth } from "./auth"
+import { rateLimiter } from "./rateLimiter"
 
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireAdmin(ctx)
+    const { user } = await requireAdmin(ctx)
+    await rateLimiter.limit(ctx, "generateUploadUrl", {
+      key: String(user._id),
+      throws: true,
+    })
     return await ctx.storage.generateUploadUrl()
+  },
+})
+
+export const generateAvatarUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireAuth(ctx)
+    await rateLimiter.limit(ctx, "generateUploadUrl", {
+      key: String(user._id),
+      throws: true,
+    })
+    return await ctx.storage.generateUploadUrl()
+  },
+})
+
+export const resolveAvatarUrl = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    await requireAuth(ctx)
+    return await ctx.storage.getUrl(args.storageId)
   },
 })
 

@@ -114,9 +114,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: true,
     images: [
-      "/images/homepage_desktop/image_4.png",
-      "/images/products_listing_desktop/image_1.png",
-      "/images/product_details_desktop/image_2.png",
+      "https://upload.wikimedia.org/wikipedia/commons/4/4a/Disposable_syringe_5ml_1.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/a/a9/Disposable_syringe_5ml_2.jpg",
     ],
     variants: [
       {
@@ -173,9 +172,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: true,
     images: [
-      "/images/product_details_desktop/image_1.png",
-      "/images/product_details_desktop/image_2.png",
-      "/images/product_details_desktop/image_3.png",
+      "https://upload.wikimedia.org/wikipedia/commons/e/eb/Rectangular-medical-autoclave-cutaway.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
     ],
     variants: [
       {
@@ -231,8 +229,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: false,
     images: [
-      "/images/product_category_cssd_desktop/image_1.png",
-      "/images/product_details_desktop/image_2.png",
+      "https://upload.wikimedia.org/wikipedia/commons/e/e1/Tyvek_1056D_Envelope_13032009849.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/4/43/Tyvek-Anzug.jpg",
     ],
     variants: [
       {
@@ -276,8 +274,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: false,
     images: [
-      "/images/product_category_cssd_desktop/image_1.png",
-      "/images/product_details_desktop/image_3.png",
+      "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/e/e1/Blaugel_trocken.jpg",
     ],
     variants: [
       {
@@ -320,7 +318,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     packSize: "48 rolls / case (19mm × 50m)",
     status: "Active",
     featured: false,
-    images: ["/images/product_category_cssd_desktop/image_1.png"],
+    images: [
+      "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+    ],
     variants: [
       { id: "v-5a", label: "19mm × 50m Case (48 rolls)", sku: "MV-CSS-131-19" },
       { id: "v-5b", label: "25mm × 50m Case (36 rolls)", sku: "MV-CSS-131-25" },
@@ -353,8 +354,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: true,
     images: [
-      "/images/products_listing_desktop/image_3.png",
-      "/images/admin_products_desktop/image_2.png",
+      "https://upload.wikimedia.org/wikipedia/commons/7/73/Protective_nitrile_gloves.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/6/64/Nitrile_Gloves_holder_20230316_110111.jpg",
     ],
     variants: [
       {
@@ -397,8 +398,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: false,
     images: [
-      "/images/product_details_desktop/image_5.png",
-      "/images/admin_categories_desktop/image_3.png",
+      "https://upload.wikimedia.org/wikipedia/commons/2/2d/Operating_room_activity_150702-F-LP903-062.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/77/Meningitis_-_Lumbar_puncture.jpg",
     ],
     variants: [
       {
@@ -440,8 +441,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: "Active",
     featured: true,
     images: [
-      "/images/homepage_desktop/image_2.png",
-      "/images/product_details_desktop/image_4.png",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Naaldvoerder_Mayo-hegar.jpg/1280px-Naaldvoerder_Mayo-hegar.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/0/03/Ig%C5%82otrzymacz_Hegar.jpg",
     ],
     variants: [
       {

@@ -1,6 +1,7 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
 import { requireAdmin } from "./auth"
+import { rateLimiter } from "./rateLimiter"
 import { contactMessageStatusValidator } from "./schema"
 import { cleanEmail, cleanString } from "./validators"
 
@@ -38,6 +39,11 @@ export const submit = mutation({
       }),
       message: cleanString(args.message, "Message", { min: 5, max: 3000 }),
     }
+    await rateLimiter.limit(ctx, "contactSubmit", {
+      key: sanitized.email,
+      throws: true,
+    })
+    await rateLimiter.limit(ctx, "contactSubmitGlobal", { throws: true })
     const submittedAt = new Date().toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",

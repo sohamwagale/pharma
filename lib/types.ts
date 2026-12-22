@@ -65,10 +65,85 @@ export interface Product {
   expiryDate?: string
   warehouseLocation?: string
   lastRestockedAt?: string
+  price?: number
+  currency?: string
+  isDirectBuyable?: boolean
+}
+
+export type OrderType = "B2C" | "B2B"
+
+export type OrderStatus =
+  | "Pending"
+  | "Confirmed"
+  | "Processing"
+  | "Shipped"
+  | "Delivered"
+  | "Cancelled"
+
+export type PaymentMethod =
+  | "Card"
+  | "Bank Transfer"
+  | "Purchase Order (Net 30)"
+  | "Cash on Delivery"
+
+export type PaymentStatus =
+  | "Pending"
+  | "Paid"
+  | "Invoice Issued"
+  | "Refunded"
+
+export interface OrderItem {
+  productId: string
+  sku: string
+  name: string
+  variantLabel?: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
+export interface Order {
+  id: string
+  orderNumber: string
+  orderType: OrderType
+  status: OrderStatus
+  paymentMethod: PaymentMethod
+  paymentStatus: PaymentStatus
+  poNumber?: string
+  userId?: string
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  organization?: string
+  shippingAddress: {
+    line1: string
+    line2?: string
+    city: string
+    state: string
+    postalCode: string
+    country: string
+  }
+  items: OrderItem[]
+  subtotal: number
+  taxAmount: number
+  shippingAmount: number
+  totalAmount: number
+  currency: string
+  notes?: string
+  createdAt: string
 }
 
 export type InventoryTxType =
-  "IN" | "OUT" | "ADJUSTMENT" | "RESERVED" | "RELEASED"
+  | "IN"
+  | "OUT"
+  | "ADJUSTMENT"
+  | "RESERVED"
+  | "RELEASED"
+  | "QUARANTINE"
+  | "EXPIRED_WRITEOFF"
+  | "META_UPDATE"
+
+export type BatchStatus = "Active" | "Quarantined" | "Expired" | "Depleted"
 
 export interface InventoryTransaction {
   id: string

@@ -10,6 +10,34 @@ interface ScrollRevealProps {
   className?: string
 }
 
+// Single shared IntersectionObserver across all ScrollReveal instances on the page
+let sharedObserver: IntersectionObserver | null = null
+const callbackMap = new WeakMap<Element, () => void>()
+
+function getSharedObserver(): IntersectionObserver | null {
+  if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+    return null
+  }
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const cb = callbackMap.get(entry.target)
+            if (cb) {
+              cb()
+              callbackMap.delete(entry.target)
+            }
+            sharedObserver?.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    )
+  }
+  return sharedObserver
+}
+
 export function ScrollReveal({
   children,
   delayMs = 0,
@@ -20,20 +48,22 @@ export function ScrollReveal({
 
   React.useEffect(() => {
     const node = ref.current
-    if (!node) return
+    if (!node || visible) return
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true)
-          io.disconnect()
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
-    )
-    io.observe(node)
-    return () => io.disconnect()
-  }, [])
+    const observer = getSharedObserver()
+    if (!observer) {
+      queueMicrotask(() => setVisible(true))
+      return
+    }
+
+    callbackMap.set(node, () => setVisible(true))
+    observer.observe(node)
+
+    return () => {
+      callbackMap.delete(node)
+      observer.unobserve(node)
+    }
+  }, [visible])
 
   return (
     <div

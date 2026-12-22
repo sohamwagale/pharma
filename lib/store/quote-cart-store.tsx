@@ -70,6 +70,10 @@ export function QuoteCartProvider({ children }: { children: React.ReactNode }) {
     })
     toast.success(`Added ${incoming.sku} to Quote List`, {
       description: `${incoming.productName} is ready for bulk quotation.`,
+      action: {
+        label: "View list",
+        onClick: () => setIsOpen(true),
+      },
     })
   }, [])
 

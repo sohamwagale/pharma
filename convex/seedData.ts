@@ -26,29 +26,216 @@ export interface SeedProduct {
   clinicalApplications: string[]
 }
 
-const SYRINGE_IMAGES = [
-  "/images/homepage_desktop/image_4.png",
-  "/images/products_listing_desktop/image_1.png",
-  "/images/product_details_desktop/image_2.png",
-]
-const CSSD_IMAGES = [
-  "/images/product_category_cssd_desktop/image_1.png",
-  "/images/product_details_desktop/image_1.png",
-  "/images/product_details_desktop/image_3.png",
-]
-const DISPOSABLE_IMAGES = [
-  "/images/products_listing_desktop/image_3.png",
-  "/images/admin_products_desktop/image_2.png",
-  "/images/admin_categories_desktop/image_2.png",
-]
-const LINEN_IMAGES = [
-  "/images/product_details_desktop/image_5.png",
-  "/images/admin_categories_desktop/image_3.png",
-]
-const SURGICAL_IMAGES = [
-  "/images/homepage_desktop/image_2.png",
-  "/images/product_details_desktop/image_4.png",
-]
+export const PRODUCT_IMAGES: Record<string, string[]> = {
+  "luer-lock-syringe-5ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/4/4a/Disposable_syringe_5ml_1.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a9/Disposable_syringe_5ml_2.jpg",
+  ],
+  "luer-lock-syringe-2ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/e/ec/BD_3ml_syringe.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/e0/Disposable_syringe_1ml.jpg",
+  ],
+  "luer-lock-syringe-10ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/69/Plastic_syringe_10ml-01.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/e5/Einwegspritze-2.jpg",
+  ],
+  "luer-lock-syringe-20ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/5/5c/Uni-Record_20ml_%281%29.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/f/f2/Disposable_syringe_30ml_1.jpg",
+  ],
+  "luer-lock-syringe-50ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/7/75/Eppendor_-Multipipette_plus_syringe_50_and_10_ml.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/2/20/Disposable_syringe_30ml_2.jpg",
+  ],
+  "luer-slip-syringe-1ml-tuberculin": [
+    "https://upload.wikimedia.org/wikipedia/commons/e/e0/Disposable_syringe_1ml.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/5/5f/Comparing_insulin_and_tuberculin_syringes.jpg",
+  ],
+  "luer-slip-syringe-3ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/e/ec/BD_3ml_syringe.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/2/2b/Set_of_disposable_syringes.jpg",
+  ],
+  "luer-slip-syringe-5ml-eccentric": [
+    "https://upload.wikimedia.org/wikipedia/commons/a/a9/Disposable_syringe_5ml_3.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/32/Syringe.jpg",
+  ],
+  "auto-disable-safety-syringe-0-5ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/b/b8/Auto_Disable_Syringe.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/0/0b/Sicherheitsspritze_001.JPG",
+  ],
+  "retractable-safety-syringe-3ml": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Sicherheitsspritze_010.JPG/1280px-Sicherheitsspritze_010.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/5/53/Sicherheitsspritze_002.JPG",
+  ],
+  "insulin-syringe-u100-1ml": [
+    "https://upload.wikimedia.org/wikipedia/commons/0/06/Insulin_syringe_foto.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/6/64/Insulin_syringe_white_background.jpg",
+  ],
+  "bowie-dick-test-pack": [
+    "https://upload.wikimedia.org/wikipedia/commons/e/eb/Rectangular-medical-autoclave-cutaway.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
+  ],
+  "bowie-dick-helix-pcd-kit": [
+    "https://upload.wikimedia.org/wikipedia/commons/1/14/Autoclave_and_steam_sterilizator_in_exposition_History_of_making_of_drugs_in_Kuks_Hospital_in_Kuks%2C_Trutnov_District.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+  ],
+  "tyvek-sterilization-reel": [
+    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Tyvek_1056D_Envelope_13032009849.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/4/43/Tyvek-Anzug.jpg",
+  ],
+  "self-seal-sterilization-pouches-90x260": [
+    "https://upload.wikimedia.org/wikipedia/commons/3/37/020260812_Sterilization_pouches_with_medical_swabs_for_DNA_sampling.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Tyvek_1056D_Envelope_13032009849.jpg",
+  ],
+  "flat-sterilization-reel-100mm": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/37/020260812_Sterilization_pouches_with_medical_swabs_for_DNA_sampling.jpg",
+  ],
+  "class-5-integrator-strip": [
+    "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Blaugel_trocken.jpg",
+  ],
+  "class-6-emulating-indicator-card": [
+    "https://upload.wikimedia.org/wikipedia/commons/1/13/Blaugel_feucht.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+  ],
+  "autoclave-tape-19mm": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/7/73/Multifunctional_indicator.jpg",
+  ],
+  "eo-gas-indicator-tape-19mm": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Autoclavetape.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/eb/Rectangular-medical-autoclave-cutaway.jpg",
+  ],
+  "biological-indicator-rapid-24min": [
+    "https://upload.wikimedia.org/wikipedia/commons/b/ba/A_nurse_by_an_Autoclave_%28probably%29.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/a/aa/Autoclave_Certoclav_in_exposition_History_of_making_of_drugs_in_Kuks_Hospital_in_Kuks%2C_Trutnov_District.jpg",
+  ],
+  "rigid-sterilization-container-din": [
+    "https://upload.wikimedia.org/wikipedia/commons/4/4f/Autoclave_con_recipiente.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/eb/Rectangular-medical-autoclave-cutaway.jpg",
+  ],
+  "nitrile-examination-gloves": [
+    "https://upload.wikimedia.org/wikipedia/commons/7/73/Protective_nitrile_gloves.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/6/64/Nitrile_Gloves_holder_20230316_110111.jpg",
+  ],
+  "sterile-latex-surgical-gloves": [
+    "https://upload.wikimedia.org/wikipedia/commons/9/91/Surgical_gloves_01.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/1/15/Surgical_Gloves.jpg",
+  ],
+  "iv-infusion-set-vented": [
+    "https://upload.wikimedia.org/wikipedia/commons/8/85/Diffuseur_m%C3%A9dical.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/9/97/Druppelcilinder_%281%29.JPG",
+  ],
+  "iv-cannula-with-wings-20g": [
+    "https://upload.wikimedia.org/wikipedia/commons/c/c3/Color-coding_of_IV_cannulas.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/b/b3/IV_cannulation.jpg",
+  ],
+  "three-way-stopcock-lipid-resistant": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/60/3waystopcock.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/f/f0/Stopcock_2013_000.JPG",
+  ],
+  "sterile-gauze-swabs-10x10": [
+    "https://upload.wikimedia.org/wikipedia/commons/1/13/Eizai.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/d/d1/Abstrichtupfer_mit_Transportr%C3%B6hrchen.JPG",
+  ],
+  "transparent-iv-dressing-6x7cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/69/Sparadrap_2.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/0/09/Close-up_of_a_childs_Hand_with_an_IV_cannula_secured_by_a_gauze_bandage.jpg",
+  ],
+  "surgical-mask-type-iir": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Surgical_face_mask.jpg/1280px-Surgical_face_mask.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/f/f4/Blue_Medical_Mask.jpg",
+  ],
+  "ffp2-n95-particulate-respirator": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/1512-Cropped.jpg/1280px-1512-Cropped.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/d/d0/Respirador.jpg",
+  ],
+  "sterile-alcohol-prep-pads": [
+    "https://upload.wikimedia.org/wikipedia/commons/d/d1/Abstrichtupfer_mit_Transportr%C3%B6hrchen.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/8/80/Standard_First_Aid_Kit_and_Essential_Emergency_Medical_Supplies_02.jpg",
+  ],
+  "sterile-surgical-drape-pack": [
+    "https://upload.wikimedia.org/wikipedia/commons/2/2d/Operating_room_activity_150702-F-LP903-062.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/7/77/Meningitis_-_Lumbar_puncture.jpg",
+  ],
+  "cesarean-section-drape-pack": [
+    "https://upload.wikimedia.org/wikipedia/commons/d/dc/Joint_Readiness_Training_Center_140117-F-XL333-804.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/7/77/Meningitis_-_Lumbar_puncture.jpg",
+  ],
+  "orthopedic-hip-arthroplasty-drape": [
+    "https://upload.wikimedia.org/wikipedia/commons/d/d0/Joint_Readiness_Training_Center_140117-F-XL333-836.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/2/2d/Operating_room_activity_150702-F-LP903-062.jpg",
+  ],
+  "reinforced-surgical-gown-aami-l4": [
+    "https://upload.wikimedia.org/wikipedia/commons/a/a5/Iranian_surgical_technologist_with_hijab_02.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/f/fe/A_doctor_wearing_personal_protective_equipment_for_treating_patients_with_COVID-19.jpg",
+  ],
+  "disposable-isolation-gown-l2": [
+    "https://upload.wikimedia.org/wikipedia/commons/0/0b/Gown%2C_isolation%2C_939973_001.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/2/21/PPE_California_Government_Public_Health_2025_018.jpg",
+  ],
+  "scrub-suit-disposable-sms": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/6a/A_set_of_light_blue_scrubs.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/8/8d/Disp-med-ppe.jpg",
+  ],
+  "reusable-hospital-bedsheet-cotton": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Prze%C5%9Bcierad%C5%82o.jpg/1280px-Prze%C5%9Bcierad%C5%82o.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/9/92/Bettzeug_Fenster_Aschbach%2C_Schl%C3%BCsselfeld.JPG",
+  ],
+  "waterproof-mattress-protector-hospital": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Madrasskydd.JPG/1280px-Madrasskydd.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/9/92/Bettzeug_Fenster_Aschbach%2C_Schl%C3%BCsselfeld.JPG",
+  ],
+  "mayo-stand-cover-sterile": [
+    "https://upload.wikimedia.org/wikipedia/commons/7/75/US_Navy_040907-N-5134H-001_Hospital_Corpsman_Second_Class_Eric_Tooneo%2C_right%2C_and_Hospitalman_Matt_Winchester%2C_left%2C_place_sterile_covers_over_the_light_handles.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/4/41/Medical_tray_on_a_trolley.jpg",
+  ],
+  "patient-transfer-draw-sheet": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Prze%C5%9Bcierad%C5%82o.jpg/1280px-Prze%C5%9Bcierad%C5%82o.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/8/80/Gst_Room_Bedding_%282284499076%29.jpg",
+  ],
+  "mayo-hegar-needle-holder-18cm": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Naaldvoerder_Mayo-hegar.jpg/1280px-Naaldvoerder_Mayo-hegar.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/0/03/Ig%C5%82otrzymacz_Hegar.jpg",
+  ],
+  "crile-wood-needle-holder-15cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/0/02/Needle_holder_02.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/c/cf/Nadelhalter_01.JPG",
+  ],
+  "adson-brown-tissue-forceps-12cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/c/c4/Debakey_forceps.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/e6/Forceps_%28PSF%29.png",
+  ],
+  "kelly-hemostat-forceps-curved-14cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/9/93/Hemostatic_forceps%2C_grooved_bent_with_box_lock_01.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/e/ec/Hemostat_01.jpg",
+  ],
+  "allison-tissue-forceps-15cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/f/f1/Hemostat_Clamp.JPG",
+    "https://upload.wikimedia.org/wikipedia/commons/4/49/Pinza_kocher.jpg",
+  ],
+  "metzenbaum-dissecting-scissors-18cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/8/8b/Metzenbaum_scissors.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/0/01/Metzenbaum_scissors_04.jpg",
+  ],
+  "weitlaner-retractor-16-5cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/2/2b/Weitlaner_Retraktor.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/d/de/Dissection_tools.jpg",
+  ],
+  "langenbeck-retractor-21cm": [
+    "https://upload.wikimedia.org/wikipedia/commons/d/de/Dissection_tools.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/2/2b/Weitlaner_Retraktor.jpg",
+  ],
+  "minor-surgery-instrument-tray-28pc": [
+    "https://upload.wikimedia.org/wikipedia/commons/5/5b/Circumcision_instruments_on_green_cloth_in_tray_2_-_centered.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/4/41/Medical_tray_on_a_trolley.jpg",
+  ],
+  "suture-removal-tray-sterile-kit": [
+    "https://upload.wikimedia.org/wikipedia/commons/4/41/Medical_tray_on_a_trolley.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/1/14/Autopsy_instruments.jpg",
+  ],
+}
 
 export const SEED_PRODUCTS: SeedProduct[] = [
   // =========================================================================
@@ -71,7 +258,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 2,000 units / carton",
     status: "Active",
     featured: true,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-lock-syringe-5ml"],
     variants: [
       {
         id: "v-1a",
@@ -120,7 +307,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 2,400 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-lock-syringe-2ml"],
     variants: [
       {
         id: "v-syr2-a",
@@ -161,7 +348,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 1,200 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-lock-syringe-10ml"],
     variants: [
       {
         id: "v-syr10-a",
@@ -201,7 +388,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 units / box · 600 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-lock-syringe-20ml"],
     variants: [
       {
         id: "v-syr20-a",
@@ -241,7 +428,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 units / box · 400 units / carton",
     status: "Active",
     featured: true,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-lock-syringe-50ml"],
     variants: [
       {
         id: "v-syr50-a",
@@ -284,7 +471,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 3,000 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-slip-syringe-1ml-tuberculin"],
     variants: [
       {
         id: "v-syr101-a",
@@ -324,7 +511,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 2,400 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-slip-syringe-3ml"],
     variants: [
       {
         id: "v-syr103-a",
@@ -364,7 +551,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 2,000 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["luer-slip-syringe-5ml-eccentric"],
     variants: [
       {
         id: "v-syr105-a",
@@ -399,7 +586,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 3,000 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["auto-disable-safety-syringe-0-5ml"],
     variants: [
       {
         id: "v-syr205-a",
@@ -439,7 +626,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 1,600 units / carton",
     status: "Active",
     featured: true,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["retractable-safety-syringe-3ml"],
     variants: [
       {
         id: "v-syr213-a",
@@ -478,7 +665,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box · 2,000 units / carton",
     status: "Active",
     featured: false,
-    images: SYRINGE_IMAGES,
+    images: PRODUCT_IMAGES["insulin-syringe-u100-1ml"],
     variants: [
       { id: "v-syr301-a", label: "1ml U-100 · 31G×8mm", sku: "MV-SYR-301-1ML" },
       {
@@ -518,7 +705,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "20 packs / case",
     status: "Active",
     featured: true,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["bowie-dick-test-pack"],
     variants: [
       {
         id: "v-2a",
@@ -561,7 +748,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "1 Helix PCD + 250 strips / kit",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["bowie-dick-helix-pcd-kit"],
     variants: [
       {
         id: "v-css109-a",
@@ -598,7 +785,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "200mm × 100m / roll",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["tyvek-sterilization-reel"],
     variants: [
       { id: "v-3a", label: "200mm × 100m Flat Reel", sku: "MV-CSS-118-200" },
       {
@@ -633,7 +820,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "200 pouches / box · 10 boxes / case",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["self-seal-sterilization-pouches-90x260"],
     variants: [
       {
         id: "v-css120-a",
@@ -671,7 +858,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100mm × 200m / roll",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["flat-sterilization-reel-100mm"],
     variants: [
       { id: "v-css122-a", label: "100mm × 200m Roll", sku: "MV-CSS-122-100" },
       { id: "v-css122-b", label: "150mm × 200m Roll", sku: "MV-CSS-122-150" },
@@ -699,7 +886,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "250 strips / box",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["class-5-integrator-strip"],
     variants: [
       { id: "v-4a", label: "Standard Box (250 strips)", sku: "MV-CSS-126-250" },
       { id: "v-4b", label: "CSSD Case (2,500 strips)", sku: "MV-CSS-126-2500" },
@@ -729,7 +916,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "200 cards / box",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["class-6-emulating-indicator-card"],
     variants: [
       {
         id: "v-css128-a",
@@ -767,7 +954,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "48 rolls / case (19mm × 50m)",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["autoclave-tape-19mm"],
     variants: [
       { id: "v-5a", label: "19mm × 50m Case (48 rolls)", sku: "MV-CSS-131-19" },
       { id: "v-5b", label: "25mm × 50m Case (36 rolls)", sku: "MV-CSS-131-25" },
@@ -797,7 +984,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "36 rolls / case (19mm × 50m)",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["eo-gas-indicator-tape-19mm"],
     variants: [
       {
         id: "v-css134-a",
@@ -830,7 +1017,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 vials / box",
     status: "Active",
     featured: true,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["biological-indicator-rapid-24min"],
     variants: [
       { id: "v-css140-a", label: "Box of 50 Vials", sku: "MV-CSS-140-50" },
     ],
@@ -863,7 +1050,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual boxed container with wire basket",
     status: "Active",
     featured: false,
-    images: CSSD_IMAGES,
+    images: PRODUCT_IMAGES["rigid-sterilization-container-din"],
     variants: [
       {
         id: "v-css155-a",
@@ -905,7 +1092,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 gloves / box · 10 boxes / case",
     status: "Active",
     featured: true,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["nitrile-examination-gloves"],
     variants: [
       {
         id: "v-6a",
@@ -943,7 +1130,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 pairs / box · 6 boxes / case",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["sterile-latex-surgical-gloves"],
     variants: [
       { id: "v-dsp214-a", label: "Size 7.0 (50 pairs)", sku: "MV-DSP-214-70" },
       { id: "v-dsp214-b", label: "Size 7.5 (50 pairs)", sku: "MV-DSP-214-75" },
@@ -974,7 +1161,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 sets / box · 500 sets / carton",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["iv-infusion-set-vented"],
     variants: [
       {
         id: "v-dsp221-a",
@@ -1013,7 +1200,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 units / box · 1,000 units / carton",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["iv-cannula-with-wings-20g"],
     variants: [
       { id: "v-dsp225-a", label: "20G Pink (50 units)", sku: "MV-DSP-225-20G" },
       { id: "v-dsp225-b", label: "22G Blue (50 units)", sku: "MV-DSP-225-22G" },
@@ -1048,7 +1235,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 units / box",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["three-way-stopcock-lipid-resistant"],
     variants: [
       {
         id: "v-dsp228-a",
@@ -1081,7 +1268,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "5 swabs / pouch · 20 pouches / box",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["sterile-gauze-swabs-10x10"],
     variants: [
       {
         id: "v-dsp232-a",
@@ -1119,7 +1306,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 dressings / box",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["transparent-iv-dressing-6x7cm"],
     variants: [
       {
         id: "v-dsp238-a",
@@ -1157,7 +1344,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 masks / box · 40 boxes / carton",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["surgical-mask-type-iir"],
     variants: [
       {
         id: "v-dsp245-a",
@@ -1195,7 +1382,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "20 respirators / box · 24 boxes / carton",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["ffp2-n95-particulate-respirator"],
     variants: [
       {
         id: "v-dsp249-a",
@@ -1228,7 +1415,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "200 pads / box · 50 boxes / carton",
     status: "Active",
     featured: false,
-    images: DISPOSABLE_IMAGES,
+    images: PRODUCT_IMAGES["sterile-alcohol-prep-pads"],
     variants: [
       {
         id: "v-dsp255-a",
@@ -1270,7 +1457,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "10 sterile packs / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["sterile-surgical-drape-pack"],
     variants: [
       {
         id: "v-7a",
@@ -1308,7 +1495,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "6 sterile packs / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["cesarean-section-drape-pack"],
     variants: [
       {
         id: "v-lin406-a",
@@ -1341,7 +1528,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "5 sterile packs / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["orthopedic-hip-arthroplasty-drape"],
     variants: [
       {
         id: "v-lin409-a",
@@ -1374,7 +1561,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "30 sterile gowns / carton",
     status: "Active",
     featured: true,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["reinforced-surgical-gown-aami-l4"],
     variants: [
       {
         id: "v-lin414-a",
@@ -1408,7 +1595,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "100 gowns / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["disposable-isolation-gown-l2"],
     variants: [
       {
         id: "v-lin418-a",
@@ -1446,7 +1633,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "50 sets / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["scrub-suit-disposable-sms"],
     variants: [
       { id: "v-lin422-a", label: "Size Medium (50 sets)", sku: "MV-LIN-422-M" },
       { id: "v-lin422-b", label: "Size Large (50 sets)", sku: "MV-LIN-422-L" },
@@ -1476,7 +1663,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "25 sheets / bale",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["reusable-hospital-bedsheet-cotton"],
     variants: [
       {
         id: "v-lin430-a",
@@ -1514,7 +1701,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "10 covers / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["waterproof-mattress-protector-hospital"],
     variants: [
       {
         id: "v-lin435-a",
@@ -1547,7 +1734,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "25 sterile covers / carton",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["mayo-stand-cover-sterile"],
     variants: [
       {
         id: "v-lin440-a",
@@ -1580,7 +1767,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "25 sheets / bale",
     status: "Active",
     featured: false,
-    images: LINEN_IMAGES,
+    images: PRODUCT_IMAGES["patient-transfer-draw-sheet"],
     variants: [
       {
         id: "v-lin446-a",
@@ -1617,7 +1804,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual sterile pouch / 10 per tray box",
     status: "Active",
     featured: true,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["mayo-hegar-needle-holder-18cm"],
     variants: [
       { id: "v-8a", label: "18cm Straight TC", sku: "MV-SRG-308-18" },
       { id: "v-8b", label: "20cm Heavy Pattern TC", sku: "MV-SRG-308-20" },
@@ -1647,7 +1834,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual pouch / 10 per box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["crile-wood-needle-holder-15cm"],
     variants: [
       {
         id: "v-srg311-a",
@@ -1680,7 +1867,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual sleeve / 25 per box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["adson-brown-tissue-forceps-12cm"],
     variants: [
       { id: "v-srg315-a", label: "12cm (7×7 teeth)", sku: "MV-SRG-315-12" },
     ],
@@ -1709,7 +1896,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "10 units / tray box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["kelly-hemostat-forceps-curved-14cm"],
     variants: [
       { id: "v-srg319-a", label: "Curved 14cm", sku: "MV-SRG-319-CRV" },
       { id: "v-srg319-b", label: "Straight 14cm", sku: "MV-SRG-319-STR" },
@@ -1739,7 +1926,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "10 units / tray box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["allison-tissue-forceps-15cm"],
     variants: [
       { id: "v-srg322-a", label: "15cm (4×5 teeth)", sku: "MV-SRG-322-15" },
       { id: "v-srg322-b", label: "19cm (5×6 teeth)", sku: "MV-SRG-322-19" },
@@ -1769,7 +1956,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual pouch / 10 per box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["metzenbaum-dissecting-scissors-18cm"],
     variants: [
       { id: "v-srg328-a", label: "Curved 18cm TC", sku: "MV-SRG-328-18" },
       { id: "v-srg328-b", label: "Curved 20cm TC", sku: "MV-SRG-328-20" },
@@ -1799,7 +1986,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "5 units / tray box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["weitlaner-retractor-16-5cm"],
     variants: [
       {
         id: "v-srg334-a",
@@ -1837,7 +2024,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "10 units / box",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["langenbeck-retractor-21cm"],
     variants: [
       { id: "v-srg338-a", label: "Blade 30×11mm (21cm)", sku: "MV-SRG-338-30" },
       { id: "v-srg338-b", label: "Blade 40×11mm (21cm)", sku: "MV-SRG-338-40" },
@@ -1867,7 +2054,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "1 complete 28-piece tray / case",
     status: "Active",
     featured: true,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["minor-surgery-instrument-tray-28pc"],
     variants: [
       {
         id: "v-srg345-a",
@@ -1900,7 +2087,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     packSize: "Individual boxed tray",
     status: "Active",
     featured: false,
-    images: SURGICAL_IMAGES,
+    images: PRODUCT_IMAGES["suture-removal-tray-sterile-kit"],
     variants: [
       {
         id: "v-srg350-a",
