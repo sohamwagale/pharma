@@ -574,6 +574,7 @@ const DIRECT_BUY_SKUS = new Set([
 export const seedCommercePricing = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx)
     const products = await ctx.db.query("products").collect()
     let updated = 0
     for (const product of products) {
@@ -605,6 +606,7 @@ export const seedCommercePricing = mutation({
 export const fixMedivanceBranding = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx)
     const site = await ctx.db
       .query("siteContent")
       .withIndex("by_key", (q) => q.eq("key", "default"))

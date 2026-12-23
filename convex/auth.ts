@@ -14,13 +14,19 @@ import authConfig from "./auth.config"
 import { userRoleValidator } from "./schema"
 
 const siteUrl = process.env.SITE_URL ?? "http://localhost:3000"
+const isLocalSite =
+  siteUrl.startsWith("http://localhost") ||
+  siteUrl.startsWith("http://127.0.0.1")
+const trustedOrigins = isLocalSite
+  ? [siteUrl, "http://localhost:3000", "http://127.0.0.1:3000"]
+  : [siteUrl]
 
 export const authComponent = createClient<DataModel>(components.betterAuth)
 
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
   return betterAuth({
     baseURL: siteUrl,
-    trustedOrigins: [siteUrl, "http://localhost:3000", "http://127.0.0.1:3000"],
+    trustedOrigins,
     database: authComponent.adapter(ctx),
     emailAndPassword: {
       enabled: true,
@@ -222,7 +228,8 @@ export const updateMyProfile = mutation({
       const id = await ctx.db.insert("userProfiles", {
         userId,
         email: user.email,
-        name: args.name?.trim() || user.name || user.email.split("@")[0] || "User",
+        name:
+          args.name?.trim() || user.name || user.email.split("@")[0] || "User",
         role: anyAdmin ? "buyer" : "admin",
         isActive: true,
         notificationPrefs: args.notificationPrefs ?? DEFAULT_NOTIFICATION_PREFS,
@@ -243,8 +250,12 @@ export const updateMyProfile = mutation({
 
     await ctx.db.patch(profile._id, {
       ...rest,
-      ...(avatarStorageId ? { avatarStorageId, avatarUrl: resolvedAvatarUrl } : {}),
-      ...(clearAvatar ? { avatarStorageId: undefined, avatarUrl: undefined } : {}),
+      ...(avatarStorageId
+        ? { avatarStorageId, avatarUrl: resolvedAvatarUrl }
+        : {}),
+      ...(clearAvatar
+        ? { avatarStorageId: undefined, avatarUrl: undefined }
+        : {}),
       updatedAt: now,
       lastActiveAt: now,
     })

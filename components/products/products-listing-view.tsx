@@ -5,13 +5,7 @@ import { createPortal } from "react-dom"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import {
-  ArrowLeftRight,
-  ClipboardPlus,
-  Filter,
-  Search,
-  X,
-} from "lucide-react"
+import { ArrowLeftRight, ClipboardPlus, Filter, Search, X } from "lucide-react"
 import { toast } from "sonner"
 import { useQuoteCart } from "@/lib/store/quote-cart-store"
 import { ProductCard } from "@/components/products/product-card"
@@ -57,6 +51,45 @@ const STERILIZATION_METHODS = [
 
 const PAGE_SIZE = 12
 const COMPARE_STORAGE_KEY = "lumera_compare_ids_v1"
+const compareStorageListeners = new Set<() => void>()
+
+function subscribeCompareIds(listener: () => void) {
+  compareStorageListeners.add(listener)
+  return () => {
+    compareStorageListeners.delete(listener)
+  }
+}
+
+function getCompareIdsSnapshot(): string {
+  try {
+    return window.sessionStorage.getItem(COMPARE_STORAGE_KEY) ?? "[]"
+  } catch {
+    return "[]"
+  }
+}
+
+function writeCompareIds(next: string[]) {
+  try {
+    window.sessionStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(next))
+  } catch {
+    // Ignore quota errors
+  }
+  compareStorageListeners.forEach((listener) => listener())
+}
+
+function parseCompareIds(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      return parsed
+        .filter((id): id is string => typeof id === "string")
+        .slice(0, 3)
+    }
+  } catch {
+    // Ignore malformed session storage
+  }
+  return []
+}
 
 type SortOption = "featured" | "name-asc" | "sku-asc"
 
@@ -76,44 +109,28 @@ export function ProductsListingView() {
   >([])
   const [sortBy, setSortBy] = React.useState<SortOption>("featured")
   const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE)
-  const [compareIds, setCompareIds] = React.useState<string[]>([])
-  const [compareHydrated, setCompareHydrated] = React.useState(false)
+  const compareIdsRaw = React.useSyncExternalStore(
+    subscribeCompareIds,
+    getCompareIdsSnapshot,
+    () => "[]"
+  )
+  const compareIds = React.useMemo(
+    () => parseCompareIds(compareIdsRaw),
+    [compareIdsRaw]
+  )
+  const setCompareIds = React.useCallback(
+    (updater: string[] | ((prev: string[]) => string[])) => {
+      const current = parseCompareIds(getCompareIdsSnapshot())
+      const next = typeof updater === "function" ? updater(current) : updater
+      writeCompareIds(next)
+    },
+    []
+  )
   const [compareOpen, setCompareOpen] = React.useState(false)
   const [differencesOnly, setDifferencesOnly] = React.useState(false)
   const [isToolbarStuck, setIsToolbarStuck] = React.useState(false)
   const toolbarSentinelRef = React.useRef<HTMLDivElement | null>(null)
   const deferredSearchQuery = React.useDeferredValue(searchQuery)
-  const skipUrlSyncRef = React.useRef(false)
-
-  React.useEffect(() => {
-    try {
-      const raw = window.sessionStorage.getItem(COMPARE_STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed)) {
-          setCompareIds(
-            parsed.filter((id): id is string => typeof id === "string").slice(0, 3)
-          )
-        }
-      }
-    } catch {
-      // Ignore malformed session storage
-    } finally {
-      setCompareHydrated(true)
-    }
-  }, [])
-
-  React.useEffect(() => {
-    if (!compareHydrated) return
-    try {
-      window.sessionStorage.setItem(
-        COMPARE_STORAGE_KEY,
-        JSON.stringify(compareIds)
-      )
-    } catch {
-      // Ignore quota errors
-    }
-  }, [compareIds, compareHydrated])
 
   React.useEffect(() => {
     const sentinel = toolbarSentinelRef.current
@@ -129,20 +146,19 @@ export function ProductsListingView() {
   }, [])
 
   // Keep local filters in sync when the URL changes (back/forward, deep links)
-  React.useEffect(() => {
-    const nextQuery = searchParams.get("q") || ""
-    const nextCategory = searchParams.get("category") || "all"
-    skipUrlSyncRef.current = true
-    setSearchQuery(nextQuery)
-    setSelectedCategory(nextCategory)
-  }, [searchParams])
+  const urlQuery = searchParams.get("q") || ""
+  const urlCategory = searchParams.get("category") || "all"
+  const urlFilterKey = `${urlQuery}\0${urlCategory}`
+  const [prevUrlFilterKey, setPrevUrlFilterKey] = React.useState(urlFilterKey)
+  if (urlFilterKey !== prevUrlFilterKey) {
+    setPrevUrlFilterKey(urlFilterKey)
+    setSearchQuery(urlQuery)
+    setSelectedCategory(urlCategory)
+  }
 
   // Reflect filters in the URL so share/back/forward stay useful
   React.useEffect(() => {
-    if (skipUrlSyncRef.current) {
-      skipUrlSyncRef.current = false
-      return
-    }
+    if (deferredSearchQuery !== searchQuery) return
     const params = new URLSearchParams()
     const trimmed = deferredSearchQuery.trim()
     if (trimmed) params.set("q", trimmed)
@@ -153,15 +169,19 @@ export function ProductsListingView() {
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false })
   }, [
     deferredSearchQuery,
+    searchQuery,
     selectedCategory,
     pathname,
     router,
     searchParams,
   ])
 
-  React.useEffect(() => {
+  const filterKey = `${searchQuery}\0${selectedCategory}\0${selectedSterilization.join(",")}\0${sortBy}`
+  const [prevFilterKey, setPrevFilterKey] = React.useState(filterKey)
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey)
     setVisibleCount(PAGE_SIZE)
-  }, [searchQuery, selectedCategory, selectedSterilization, sortBy])
+  }
 
   const activeProducts = React.useMemo(
     () => products.filter((p) => p.status === "Active"),
@@ -227,25 +247,28 @@ export function ProductsListingView() {
     )
   }
 
-  const handleToggleCompare = React.useCallback((product: Product) => {
-    setCompareIds((prev) => {
-      if (prev.includes(product.id)) {
-        return prev.filter((id) => id !== product.id)
-      }
-      if (prev.length >= 3) {
-        toast.info("Compare up to 3 products at a time", {
-          description: "Remove one item from the compare bar to add another.",
-        })
-        return prev
-      }
-      if (prev.length === 0) {
-        toast.info(`Added ${product.sku} to compare`, {
-          description: "Select 1 or 2 more products to compare side-by-side.",
-        })
-      }
-      return [...prev, product.id]
-    })
-  }, [])
+  const handleToggleCompare = React.useCallback(
+    (product: Product) => {
+      setCompareIds((prev) => {
+        if (prev.includes(product.id)) {
+          return prev.filter((id) => id !== product.id)
+        }
+        if (prev.length >= 3) {
+          toast.info("Compare up to 3 products at a time", {
+            description: "Remove one item from the compare bar to add another.",
+          })
+          return prev
+        }
+        if (prev.length === 0) {
+          toast.info(`Added ${product.sku} to compare`, {
+            description: "Select 1 or 2 more products to compare side-by-side.",
+          })
+        }
+        return [...prev, product.id]
+      })
+    },
+    [setCompareIds]
+  )
 
   const BASE_ROW_LABELS = React.useMemo(
     () =>
@@ -461,7 +484,7 @@ export function ProductsListingView() {
 
       {/* Main 12-Col Split: Left Filters + Right Product Grid */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <aside className="hidden rounded-md border border-border bg-card p-5 lg:col-span-3 lg:block lg:sticky lg:top-[76px] lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <aside className="hidden rounded-md border border-border bg-card p-5 lg:sticky lg:top-[76px] lg:col-span-3 lg:block lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
           {filterSidebarContent}
         </aside>
 
@@ -474,23 +497,28 @@ export function ProductsListingView() {
           />
 
           {/* Sticky Toolbar with Blurred Fade Mask Above */}
-          <div className="sticky top-[64px] sm:top-[76px] z-20">
+          <div className="sticky top-[64px] z-20 sm:top-[76px]">
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -top-[84px] -inset-x-1 bottom-0 bg-gradient-to-b from-background via-background/85 to-background/40 backdrop-blur-md transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_70%,transparent_100%)] ${
+              className={`pointer-events-none absolute -inset-x-1 -top-[84px] bottom-0 bg-gradient-to-b from-background via-background/85 to-background/40 [mask-image:linear-gradient(to_bottom,black_70%,transparent_100%)] backdrop-blur-md transition-opacity duration-200 ${
                 isToolbarStuck ? "opacity-100" : "opacity-0"
               }`}
             />
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card/95 backdrop-blur-md px-4 py-2.5 shadow-sm">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card/95 px-4 py-2.5 shadow-sm backdrop-blur-md">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground tabular-nums">
                   Showing {filteredProducts.length} of {activeProducts.length}{" "}
                   products
                 </span>
                 {searchQuery.trim() && (
-                  <Badge variant="secondary" className="max-w-[200px] gap-1 pr-1.5">
+                  <Badge
+                    variant="secondary"
+                    className="max-w-[200px] gap-1 pr-1.5"
+                  >
                     <Search className="size-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                    <span className="truncate">
+                      &ldquo;{searchQuery.trim()}&rdquo;
+                    </span>
                     <button
                       type="button"
                       aria-label="Clear search"
@@ -515,7 +543,11 @@ export function ProductsListingView() {
                   </Badge>
                 )}
                 {selectedSterilization.map((method) => (
-                  <Badge key={method} variant="outline" className="gap-1 pr-1.5">
+                  <Badge
+                    key={method}
+                    variant="outline"
+                    className="gap-1 pr-1.5"
+                  >
                     {method}
                     <button
                       type="button"
@@ -619,9 +651,7 @@ export function ProductsListingView() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() =>
-                      setVisibleCount((prev) => prev + PAGE_SIZE)
-                    }
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                     className="rounded-md px-6 font-semibold"
                   >
                     Load More Products (
@@ -644,7 +674,7 @@ export function ProductsListingView() {
                 className="size-4 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+              <span className="text-xs font-semibold whitespace-nowrap text-foreground">
                 {comparedProducts.length}/3
               </span>
             </div>
@@ -744,7 +774,8 @@ export function ProductsListingView() {
                       <div className="relative mb-2 aspect-[4/3] w-full overflow-hidden rounded-md border border-border bg-muted">
                         <Image
                           src={
-                            p.images[0] || "/images/homepage_desktop/image_4.png"
+                            p.images[0] ||
+                            "/images/homepage_desktop/image_4.png"
                           }
                           alt={p.name}
                           fill
@@ -803,7 +834,10 @@ export function ProductsListingView() {
                           {row.label}
                         </td>
                         {row.values.map((val, idx) => (
-                          <td key={`${row.label}-${idx}`} className="px-3 py-2.5">
+                          <td
+                            key={`${row.label}-${idx}`}
+                            className="px-3 py-2.5"
+                          >
                             {row.kind === "badge" ? (
                               <Badge variant="secondary">{val}</Badge>
                             ) : row.kind === "availability" ? (

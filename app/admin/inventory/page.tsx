@@ -55,9 +55,17 @@ import { useAdminStore } from "@/lib/store/admin-store"
 import type { BatchStatus, InventoryTxType, Product } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-function getExpiryState(
-  expiryDate?: string
-): "expired" | "expiring" | "ok" {
+const SORT_LABELS: Record<
+  "default" | "stock-asc" | "expiry-asc" | "value-desc",
+  string
+> = {
+  default: "Sort: Default",
+  "stock-asc": "Lowest Stock",
+  "expiry-asc": "Soonest Expiry",
+  "value-desc": "Highest Value",
+}
+
+function getExpiryState(expiryDate?: string): "expired" | "expiring" | "ok" {
   if (!expiryDate) return "ok"
   const parsed = Date.parse(expiryDate)
   if (Number.isNaN(parsed)) return "ok"
@@ -384,7 +392,9 @@ export default function AdminInventoryPage() {
         productId: metaTarget.id as Id<"products">,
         reorderLevel: Math.max(0, Math.round(Number(metaReorder) || 0)),
         unitCost: Math.max(0, Number(metaCost) || 0),
-        price: metaPrice.trim() ? Math.max(0, Number(metaPrice) || 0) : undefined,
+        price: metaPrice.trim()
+          ? Math.max(0, Number(metaPrice) || 0)
+          : undefined,
         isDirectBuyable: metaDirectBuy,
         lotNumber: metaLot.trim() || undefined,
         expiryDate: metaExpiry.trim() || undefined,
@@ -597,7 +607,10 @@ export default function AdminInventoryPage() {
               <span className="text-xs font-semibold tracking-wide uppercase">
                 Inventory Value
               </span>
-              <ArrowUpRight className="size-4 text-primary" aria-hidden="true" />
+              <ArrowUpRight
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
             </div>
             <p className="text-2xl font-semibold text-foreground tabular-nums sm:text-3xl">
               $
@@ -633,7 +646,10 @@ export default function AdminInventoryPage() {
               <span className="text-xs font-semibold tracking-wide uppercase">
                 Out / Expired
               </span>
-              <PackageX className="size-4 text-destructive" aria-hidden="true" />
+              <PackageX
+                className="size-4 text-destructive"
+                aria-hidden="true"
+              />
             </div>
             <p className="text-2xl font-semibold text-foreground tabular-nums sm:text-3xl">
               {outOfStockCount}{" "}
@@ -724,8 +740,10 @@ export default function AdminInventoryPage() {
                     )
                   }
                 >
-                  <SelectTrigger className="w-40 rounded-md">
-                    <SelectValue placeholder="Sort by" />
+                  <SelectTrigger className="w-44 rounded-md">
+                    <SelectValue placeholder="Sort by">
+                      {SORT_LABELS[sortBy] ?? "Sort by"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="default">Sort: Default</SelectItem>
@@ -750,9 +768,7 @@ export default function AdminInventoryPage() {
                       <TableHead className="text-right">
                         Available / Resv
                       </TableHead>
-                      <TableHead className="text-right">
-                        Cost / Price
-                      </TableHead>
+                      <TableHead className="text-right">Cost / Price</TableHead>
                       <TableHead>Expiry</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="px-5 text-right">Actions</TableHead>
@@ -930,7 +946,8 @@ export default function AdminInventoryPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card p-4 text-xs text-muted-foreground">
               <span>
                 Sorted by <strong>FEFO (First Expired, First Out)</strong> —
-                quarantined or expired batches are excluded from available stock.
+                quarantined or expired batches are excluded from available
+                stock.
               </span>
               <Button
                 type="button"
@@ -1344,7 +1361,9 @@ export default function AdminInventoryPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Inventory &amp; Pricing · {metaTarget?.sku}</DialogTitle>
+            <DialogTitle>
+              Inventory &amp; Pricing · {metaTarget?.sku}
+            </DialogTitle>
             <DialogDescription>
               All changes are logged in the movement audit trail.
             </DialogDescription>
@@ -1464,8 +1483,17 @@ export default function AdminInventoryPage() {
                 value={batchProductId}
                 onValueChange={(v) => v && setBatchProductId(v)}
               >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select product..." />
+                <SelectTrigger className="w-full overflow-hidden">
+                  <SelectValue placeholder="Select product...">
+                    {(() => {
+                      const selected = products.find(
+                        (p) => p.id === batchProductId
+                      )
+                      return selected
+                        ? `${selected.sku} — ${selected.name}`
+                        : "Select product..."
+                    })()}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {products.map((p) => (

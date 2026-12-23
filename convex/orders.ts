@@ -2,7 +2,7 @@ import { v } from "convex/values"
 import { internal } from "./_generated/api"
 import { mutation, query, type MutationCtx } from "./_generated/server"
 import { ordersByStatus } from "./aggregates"
-import { authComponent, requireAdmin, requireAuth } from "./auth"
+import { authComponent, requireAdmin } from "./auth"
 import { pushAdminNotification, pushBuyerNotification } from "./notifications"
 import { rateLimiter } from "./rateLimiter"
 import {
@@ -120,12 +120,13 @@ export const trackPublic = query({
 
     const order = await ctx.db
       .query("orders")
-      .withIndex("by_order_number", (q) =>
-        q.eq("orderNumber", normalizedOrder)
-      )
+      .withIndex("by_order_number", (q) => q.eq("orderNumber", normalizedOrder))
       .unique()
 
-    if (!order || order.customerEmail.trim().toLowerCase() !== normalizedEmail) {
+    if (
+      !order ||
+      order.customerEmail.trim().toLowerCase() !== normalizedEmail
+    ) {
       return null
     }
 
@@ -341,11 +342,13 @@ export const placeOrder = mutation({
       customerPhone,
       organization: organization || undefined,
       shippingAddress,
-      items: verifiedItems.map(({ previousStock: _ps, lotNumber: _ln, ...i }) => {
-        void _ps
-        void _ln
-        return i
-      }),
+      items: verifiedItems.map(
+        ({ previousStock: _ps, lotNumber: _ln, ...i }) => {
+          void _ps
+          void _ln
+          return i
+        }
+      ),
       subtotal,
       taxAmount,
       shippingAmount,

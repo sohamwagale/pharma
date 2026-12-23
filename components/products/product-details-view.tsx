@@ -59,11 +59,13 @@ export function ProductDetailsView({ slug }: { slug: string }) {
     product?.variants[0]?.id ?? ""
   )
 
-  React.useEffect(() => {
+  const [prevProductId, setPrevProductId] = React.useState(product?.id)
+  if (product?.id !== prevProductId) {
+    setPrevProductId(product?.id)
     setImageIndex(0)
     setBuyQuantity(1)
     setSelectedVariantId(product?.variants[0]?.id ?? "")
-  }, [product?.id])
+  }
 
   React.useEffect(() => {
     return () => {
@@ -542,10 +544,12 @@ export function ProductDetailsView({ slug }: { slug: string }) {
         <div className="mx-auto flex max-w-[1240px] items-center gap-2">
           {canDirectBuy && typeof product.price === "number" && (
             <div className="min-w-0 shrink">
-              <p className="truncate font-mono text-sm font-semibold tabular-nums text-foreground">
+              <p className="truncate font-mono text-sm font-semibold text-foreground tabular-nums">
                 {formatMoney(product.price, product.currency ?? "USD")}
               </p>
-              <p className="text-[11px] text-muted-foreground">Qty {buyQuantity}</p>
+              <p className="text-[11px] text-muted-foreground">
+                Qty {buyQuantity}
+              </p>
             </div>
           )}
           {canDirectBuy ? (

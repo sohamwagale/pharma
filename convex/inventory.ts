@@ -180,6 +180,7 @@ export const updateBatchStatus = mutation({
 export const seedBatchesFromProducts = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx)
     const products = await ctx.db.query("products").collect()
     let created = 0
     const nowIso = new Date().toISOString()
@@ -194,11 +195,7 @@ export const seedBatchesFromProducts = mutation({
       const qty = product.stockQuantity ?? 0
       const expiry = product.expiryDate ?? "2030-06-30"
       const status =
-        qty <= 0
-          ? "Depleted"
-          : isExpiredDate(expiry)
-            ? "Expired"
-            : "Active"
+        qty <= 0 ? "Depleted" : isExpiredDate(expiry) ? "Expired" : "Active"
 
       await ctx.db.insert("inventoryBatches", {
         productId: product._id,
@@ -388,7 +385,9 @@ export const updateInventoryMeta = mutation({
       patch.reorderLevel !== undefined &&
       patch.reorderLevel !== product.reorderLevel
     ) {
-      changes.push(`reorder ${product.reorderLevel ?? 100}→${patch.reorderLevel}`)
+      changes.push(
+        `reorder ${product.reorderLevel ?? 100}→${patch.reorderLevel}`
+      )
     }
     if (patch.unitCost !== undefined && patch.unitCost !== product.unitCost) {
       changes.push(`cost $${product.unitCost ?? 0}→$${patch.unitCost}`)
@@ -404,7 +403,10 @@ export const updateInventoryMeta = mutation({
         `directBuy ${String(Boolean(product.isDirectBuyable))}→${String(patch.isDirectBuyable)}`
       )
     }
-    if (patch.lotNumber !== undefined && patch.lotNumber !== product.lotNumber) {
+    if (
+      patch.lotNumber !== undefined &&
+      patch.lotNumber !== product.lotNumber
+    ) {
       changes.push(`lot ${product.lotNumber ?? "—"}→${patch.lotNumber}`)
     }
     if (
